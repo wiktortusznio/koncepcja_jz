@@ -1,0 +1,288 @@
+---
+import Brak from './Brak.astro';
+import Ikona from './Ikona.astro';
+import { site, linkTel } from '../data/site';
+
+const miejsca = site.miejscowosci;
+---
+
+<section class="sekcja obszar" id="obszar" aria-labelledby="obszar-tytul">
+  <div class="kontener obszar__siatka">
+    <div class="obszar__tekst pojaw">
+      <p class="etykieta">Obszar dojazdu</p>
+      <h2 id="obszar-tytul">Czy dojadę do Ciebie?</h2>
+      <p class="wstep">
+        Baza: {site.baza || <Brak co="miejscowość bazy" />}.
+        {site.promienKm ? ` Dojeżdżam w promieniu ok. ${site.promienKm} km.` : ''}
+      </p>
+
+      <form class="szukaj" data-szukaj data-miejsca={JSON.stringify(miejsca)} role="search">
+        <label for="szukaj-miejscowosc" class="szukaj__etykieta">Wpisz swoją miejscowość</label>
+        <div class="szukaj__wiersz">
+          <input
+            id="szukaj-miejscowosc"
+            name="miejscowosc"
+            type="text"
+            autocomplete="address-level2"
+            placeholder="np. nazwa wsi lub miasta"
+            required
+          />
+          <button class="btn btn--ciemny" type="submit">
+            <Ikona nazwa="szukaj" rozmiar={20} />
+            Sprawdź
+          </button>
+        </div>
+        <div class="szukaj__wynik" aria-live="polite" data-wynik hidden>
+          <p data-wynik-tekst></p>
+          <a class="btn" href={linkTel} data-kontakt="tel" data-wynik-tel hidden>
+            <Ikona nazwa="telefon" rozmiar={20} />
+            Zadzwoń, zapytaj
+          </a>
+        </div>
+      </form>
+
+      <h3 class="obszar__lista-tytul">Miejscowości, do których dojeżdżam</h3>
+      {
+        miejsca.length ? (
+          <ul class="tagi" role="list">
+            {miejsca.map((m) => (
+              <li class="tag">{m}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            <Brak co="lista miejscowości / promień km" />
+          </p>
+        )
+      }
+    </div>
+
+    <div class="obszar__grafika pojaw" aria-hidden="true">
+      <svg viewBox="0 0 400 400" focusable="false">
+        <defs>
+          <pattern id="kropki" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.4" fill="#C9B48E"></circle>
+          </pattern>
+        </defs>
+        <rect width="400" height="400" rx="16" fill="#F4ECDD"></rect>
+        <rect width="400" height="400" rx="16" fill="url(#kropki)"></rect>
+        <path d="M-10 300 C 80 270, 150 330, 230 300 S 360 250, 410 280" stroke="#D4BC92" stroke-width="10" fill="none" stroke-linecap="round"></path>
+        <path d="M120 -10 C 140 90, 90 160, 150 230 S 170 340, 140 410" stroke="#E2D2B3" stroke-width="6" fill="none"></path>
+        <circle cx="200" cy="200" r="168" fill="rgb(232 116 42 / 0.07)" stroke="#E8742A" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round" class="zasieg zasieg--3"></circle>
+        <circle cx="200" cy="200" r="112" fill="rgb(232 116 42 / 0.08)" stroke="#E8742A" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" class="zasieg zasieg--2"></circle>
+        <circle cx="200" cy="200" r="56" fill="rgb(232 116 42 / 0.12)" stroke="#E8742A" stroke-width="2" class="zasieg zasieg--1"></circle>
+        <circle cx="200" cy="200" r="22" fill="#1F2D24"></circle>
+        <path d="M190 194 h14 a5 5 0 0 1 5 5 v0 a9 9 0 0 1 -9 9 h-3" fill="none" stroke="#E8742A" stroke-width="3" stroke-linecap="round"></path>
+      </svg>
+      <p class="obszar__baza">
+        <span>Baza</span>
+        <strong>{site.baza || <Brak />}</strong>
+      </p>
+      <p class="obszar__promien">
+        {site.promienKm ? `ok. ${site.promienKm} km` : <>promień: <Brak /></>}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/ł/g, 'l')
+      .replace(/[^a-z0-9 -]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  document.querySelectorAll<HTMLFormElement>('[data-szukaj]').forEach((form) => {
+    const miejsca: string[] = JSON.parse(form.dataset.miejsca || '[]');
+    const pole = form.querySelector('input') as HTMLInputElement;
+    const wynik = form.querySelector('[data-wynik]') as HTMLElement;
+    const tekst = form.querySelector('[data-wynik-tekst]') as HTMLElement;
+    const tel = form.querySelector('[data-wynik-tel]') as HTMLElement;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const szukane = pole.value.trim();
+      if (!szukane) return;
+      const n = norm(szukane);
+      const trafienie = miejsca.find((m) => norm(m) === n) || miejsca.find((m) => norm(m).startsWith(n) && n.length >= 3);
+      wynik.hidden = false;
+      wynik.classList.toggle('szukaj__wynik--tak', Boolean(trafienie));
+      if (trafienie) {
+        tekst.textContent = `Tak – ${trafienie} jest na mojej liście. Zadzwoń albo opisz zlecenie poniżej.`;
+        tel.hidden = true;
+      } else {
+        tekst.textContent = miejsca.length
+          ? `Miejscowości „${szukane}” nie ma na liście – zadzwoń, zapytaj. Często da się dojechać.`
+          : `Lista miejscowości jest w przygotowaniu – zadzwoń i zapytaj o „${szukane}”.`;
+        tel.hidden = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .obszar__siatka {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .szukaj {
+    background: #fff;
+    border: 1px solid var(--c-linia);
+    border-radius: var(--r-duzy);
+    padding: 1.1rem;
+    margin: 1.5rem 0 2rem;
+    box-shadow: var(--cien);
+  }
+  .szukaj__etykieta {
+    display: block;
+    font-weight: 700;
+    color: var(--c-ciemny);
+    margin-bottom: 0.5rem;
+  }
+  .szukaj__wiersz {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .szukaj input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 1rem;
+    font: inherit;
+    color: var(--c-tekst);
+    background: var(--c-tlo);
+    border: 2px solid #c8b996;
+    border-radius: var(--r);
+  }
+  .szukaj input:focus-visible {
+    outline: 3px solid var(--c-akcent);
+    outline-offset: 1px;
+    border-color: var(--c-ciemny);
+  }
+  .szukaj .btn {
+    flex: 0 0 auto;
+  }
+  .szukaj__wynik {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--r);
+    background: var(--c-piasek-jasny);
+    border-left: 4px solid var(--c-akcent);
+  }
+  .szukaj__wynik--tak {
+    background: #e3ecd9;
+    border-left-color: #3f7a3a;
+  }
+  .szukaj__wynik p {
+    margin: 0;
+    font-weight: 600;
+    color: var(--c-ciemny);
+  }
+  .szukaj__wynik .btn {
+    margin-top: 0.8rem;
+  }
+  .obszar__lista-tytul {
+    font-size: 1.05rem;
+    margin-bottom: 0.75rem;
+  }
+  .tagi {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tag {
+    background: var(--c-piasek);
+    color: var(--c-ciemny);
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+  }
+
+  .obszar__grafika {
+    position: relative;
+    max-width: 460px;
+    width: 100%;
+    justify-self: center;
+  }
+  .obszar__grafika svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .obszar__baza {
+    position: absolute;
+    left: 50%;
+    top: 59%;
+    transform: translateX(-50%);
+    margin: 0;
+    text-align: center;
+    background: var(--c-ciemny);
+    color: var(--c-na-ciemnym);
+    padding: 0.35rem 0.8rem;
+    border-radius: 8px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .obszar__baza span {
+    display: block;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--c-akcent);
+    font-weight: 700;
+  }
+  .obszar__baza strong {
+    font-size: 0.88rem;
+  }
+  .obszar__promien {
+    position: absolute;
+    right: 6%;
+    top: 7%;
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--c-akcent-ciemny);
+    background: rgb(251 248 242 / 0.9);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+  }
+  .zasieg {
+    transform-origin: 200px 200px;
+  }
+  .js .obszar__grafika.widoczne .zasieg {
+    animation: fala 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .js .obszar__grafika.widoczne .zasieg--2 {
+    animation-delay: 0.12s;
+  }
+  .js .obszar__grafika.widoczne .zasieg--3 {
+    animation-delay: 0.24s;
+  }
+  @keyframes fala {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .obszar__siatka {
+      grid-template-columns: 1.1fr 1fr;
+      gap: clamp(2.5rem, 6vw, 5rem);
+    }
+  }
+</style>

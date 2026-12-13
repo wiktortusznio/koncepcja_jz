@@ -1,0 +1,162 @@
+---
+import Ikona from './Ikona.astro';
+import { linkTel, linkSms } from '../data/site';
+
+const kroki = [
+  {
+    tytul: 'Dzwonisz albo wysyłasz zdjęcie działki',
+    opis: 'Powiedz, co trzeba zrobić i gdzie. Zdjęcie terenu wysłane SMS-em albo na WhatsApp wiele wyjaśnia od razu.',
+    ikona: 'aparat',
+  },
+  {
+    tytul: 'Ustalamy zakres i termin',
+    opis: 'Omawiamy szczegóły pracy: co, gdzie i jak głęboko – i umawiamy dzień, który pasuje obu stronom.',
+    ikona: 'kalendarz',
+  },
+  {
+    tytul: 'Przyjeżdżam z koparką',
+    opis: 'W umówionym terminie przyjeżdżam na miejsce i wykonuję to, co ustaliliśmy.',
+    ikona: 'wywoz',
+  },
+];
+---
+
+<section class="sekcja kroki na-ciemnym" id="jak" aria-labelledby="kroki-tytul">
+  <div class="kontener">
+    <div class="kroki__gora pojaw">
+      <div>
+        <p class="etykieta">Jak to wygląda</p>
+        <h2 id="kroki-tytul">Trzy kroki do zrobionej roboty</h2>
+      </div>
+      <div class="kroki__akcje">
+        <a class="btn" href={linkTel} data-kontakt="tel"><Ikona nazwa="telefon" rozmiar={20} />Zadzwoń</a>
+        <a class="btn btn--obrys" href={linkSms()} data-kontakt="sms"><Ikona nazwa="wiadomosc" rozmiar={20} />Wyślij SMS</a>
+      </div>
+    </div>
+
+    <ol class="kroki__lista pojaw" role="list">
+      {
+        kroki.map((k, i) => (
+          <li class="krok">
+            <span class="krok__nr" aria-hidden="true">
+              {i + 1}
+            </span>
+            <span class="krok__ikona">
+              <Ikona nazwa={k.ikona} rozmiar={26} />
+            </span>
+            <h3 class="krok__tytul">
+              <span class="sr-only">Krok {i + 1}: </span>
+              {k.tytul}
+            </h3>
+            <p class="krok__opis">{k.opis}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .kroki {
+    background: var(--c-ciemny);
+    color: var(--c-na-ciemnym-2);
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .kroki h2,
+  .kroki h3 {
+    color: var(--c-na-ciemnym);
+  }
+  .kroki__gora {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+  .kroki__gora h2 {
+    margin: 0;
+    max-width: 16ch;
+  }
+  .kroki__akcje {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .kroki__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    position: relative;
+  }
+  .krok {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    column-gap: 1.1rem;
+    padding-bottom: 2rem;
+    align-content: start;
+  }
+  /* przerywana linia łącząca kroki – jak wytyczony rów */
+  .krok:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 27px;
+    top: 60px;
+    bottom: 6px;
+    border-left: 3px dashed rgb(232 116 42 / 0.55);
+  }
+  .krok__nr {
+    grid-row: span 3;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--c-akcent);
+    color: var(--c-ciemny);
+    font-family: var(--f-naglowki);
+    font-weight: 900;
+    font-stretch: 115%;
+    font-size: 1.6rem;
+  }
+  .krok__ikona {
+    color: var(--c-piasek);
+    opacity: 0.8;
+    margin-bottom: 0.35rem;
+  }
+  .krok__tytul {
+    font-size: clamp(1.2rem, 2.4vw, 1.4rem);
+    font-stretch: 105%;
+    margin-bottom: 0.4rem;
+  }
+  .krok__opis {
+    margin: 0;
+    max-width: 30rem;
+  }
+
+  @media (min-width: 900px) {
+    .kroki__lista {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5rem;
+    }
+    .krok {
+      grid-template-columns: 1fr;
+      padding-bottom: 0;
+    }
+    .krok__nr {
+      grid-row: auto;
+      margin-bottom: 1.25rem;
+    }
+    .krok:not(:last-child)::before {
+      left: 76px;
+      right: -1.5rem;
+      top: 27px;
+      bottom: auto;
+      border-left: 0;
+      border-top: 3px dashed rgb(232 116 42 / 0.55);
+    }
+  }
+</style>

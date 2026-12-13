@@ -1,0 +1,104 @@
+---
+import Logo from './Logo.astro';
+import Warstwy from './Warstwy.astro';
+import { site } from '../data/site';
+
+const rok = new Date().getFullYear();
+---
+
+<Warstwy nad="var(--c-tlo)" pod="var(--c-ciemny)" odwroc />
+<footer class="stopka na-ciemnym">
+  <div class="kontener stopka__siatka">
+    <div>
+      <Logo jasne />
+      <p class="stopka__opis">Usługi koparką i prace ziemne{site.baza ? ` – ${site.baza} i okolice` : ''}.</p>
+    </div>
+    <nav aria-label="Stopka">
+      <ul class="stopka__linki" role="list">
+        <li><a href="#uslugi">Usługi</a></li>
+        <li><a href="#jak">Jak to wygląda</a></li>
+        <li><a href="#realizacje">Realizacje</a></li>
+        <li><a href="#sprzet">Sprzęt</a></li>
+        <li><a href="#obszar">Obszar dojazdu</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="kontener stopka__dol">
+    <p>© {rok} {site.nazwa}</p>
+    {
+      site.koncepcja && (
+        <p class="stopka__koncepcja">
+          Wstępna koncepcja nowej strony przygotowana przez{' '}
+          <a href={site.witrynownia} rel="noopener">Witrynownię</a>. To nie jest oficjalna strona {site.nazwa}.
+        </p>
+      )
+    }
+  </div>
+</footer>
+
+<style>
+  .stopka {
+    background: var(--c-ciemny);
+    color: var(--c-na-ciemnym-2);
+    padding: 2rem 0 1.5rem;
+  }
+  .stopka__siatka {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid rgb(242 238 230 / 0.14);
+  }
+  .stopka__opis {
+    margin-top: 0.8rem;
+    max-width: 26rem;
+  }
+  .stopka__linki {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0 1.75rem;
+  }
+  .stopka__linki a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--c-na-ciemnym);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .stopka__linki a:hover {
+    color: var(--c-akcent);
+  }
+  .stopka__dol {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1.25rem;
+    font-size: 0.88rem;
+  }
+  .stopka__dol p {
+    margin: 0;
+  }
+  .stopka__koncepcja a {
+    color: var(--c-na-ciemnym);
+    font-weight: 700;
+  }
+  @media (min-width: 800px) {
+    .stopka__siatka {
+      grid-template-columns: 1fr auto;
+      align-items: start;
+    }
+    .stopka__linki {
+      grid-template-columns: repeat(3, max-content);
+    }
+    .stopka__dol {
+      grid-template-columns: auto 1fr;
+      gap: 2rem;
+    }
+    .stopka__koncepcja {
+      text-align: right;
+    }
+  }
+</style>

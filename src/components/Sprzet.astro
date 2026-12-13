@@ -1,0 +1,139 @@
+---
+import Maszyna from './Maszyna.astro';
+import Brak from './Brak.astro';
+import Ikona from './Ikona.astro';
+import { site, type Maszyna as M } from '../data/site';
+import { zdjecie } from '../lib/zdjecia';
+
+const potwierdzony = site.sprzet.length > 0;
+// Bez danych: przykładowe typy maszyn, wyraźnie oznaczone jako do potwierdzenia.
+const lista: M[] = potwierdzony
+  ? site.sprzet
+  : [
+      { typ: 'minikoparka', nazwa: 'Minikoparka', opis: '' },
+      { typ: 'koparko-ladowarka', nazwa: 'Koparko-ładowarka', opis: '' },
+      { typ: 'wywrotka', nazwa: 'Wywrotka', opis: '' },
+    ];
+---
+
+<section class="sekcja sprzet" id="sprzet" aria-labelledby="sprzet-tytul">
+  <div class="kontener">
+    <header class="sprzet__naglowek pojaw">
+      <div>
+        <p class="etykieta">Sprzęt</p>
+        <h2 id="sprzet-tytul">Czym pracuję</h2>
+      </div>
+      {
+        !potwierdzony && (
+          <p class="sprzet__uwaga">
+            <span class="dopisek-przyklad">
+              <Ikona nazwa="info" rozmiar={18} />
+              Przykładowe typy maszyn – do potwierdzenia
+            </span>
+            <span>
+              Lista sprzętu: <Brak />
+            </span>
+          </p>
+        )
+      }
+    </header>
+
+    <ul class="karty pojaw" role="list">
+      {
+        lista.map((m, i) => {
+          const foto = potwierdzony ? zdjecie(`sprzet-${i + 1}`) : null;
+          return (
+            <li class:list={['karta', { 'karta--przyklad': !potwierdzony }]}>
+              <div class="karta__obraz">
+                {foto ? (
+                  <img src={foto} alt={m.nazwa} width="800" height="560" loading="lazy" decoding="async" />
+                ) : (
+                  <Maszyna typ={m.typ} tytul={`Sylwetka: ${m.nazwa}`} />
+                )}
+              </div>
+              <div class="karta__tekst">
+                <h3>{m.nazwa}</h3>
+                <p>{m.opis || <Brak co={potwierdzony ? 'opis maszyny' : 'czy firma ma ten sprzęt'} />}</p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .sprzet {
+    background: var(--c-piasek);
+  }
+  .sprzet__naglowek {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+  }
+  .sprzet__naglowek h2 {
+    margin: 0;
+  }
+  .sprzet__uwaga {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .karty {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .karta {
+    background: var(--c-tlo);
+    border-radius: var(--r);
+    overflow: hidden;
+    display: grid;
+    border: 1px solid rgb(110 84 52 / 0.18);
+  }
+  .karta__obraz {
+    background:
+      linear-gradient(180deg, transparent 70%, rgb(168 130 79 / 0.16) 70%),
+      var(--c-piasek-jasny);
+    padding: 1.5rem 1.5rem 0.5rem;
+    --m-tlo: var(--c-piasek-jasny);
+    --m-okno: #cfe0e3;
+  }
+  .karta__obraz img {
+    display: block;
+    width: calc(100% + 3rem);
+    margin: -1.5rem -1.5rem -0.5rem;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 10 / 7;
+    object-fit: cover;
+  }
+  .karta--przyklad .karta__obraz {
+    --m-kolor: #4b5a4f;
+  }
+  .karta__tekst {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+  .karta__tekst h3 {
+    margin-bottom: 0.35rem;
+  }
+  .karta__tekst p {
+    margin: 0;
+    color: var(--c-tekst-2);
+    font-size: 0.95rem;
+  }
+  @media (min-width: 700px) {
+    .karty {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
