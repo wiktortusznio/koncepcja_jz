@@ -1,0 +1,11 @@
+---
+// Wyróżnione miejsce na brakującą informację: [DO UZUPEŁNIENIA: …]
+interface Props {
+  co?: string;
+  krotko?: boolean; // tylko „[co]” – np. w nagłówku; pełny opis w podpowiedzi
+}
+const { co, krotko = false } = Astro.props;
+const tekst = krotko && co ? `[${co}]` : `[DO UZUPEŁNIENIA${co ? `: ${co}` : ''}]`;
+---
+
+<mark class="brak" title={`Do uzupełnienia${co ? `: ${co}` : ''}`}>{tekst}</mark>

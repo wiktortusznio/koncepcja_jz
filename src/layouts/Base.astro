@@ -1,0 +1,193 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/public-sans';
+import '../styles/global.css';
+import { site, trybDemo } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props {
+  tytul: string;
+  opis: string;
+}
+const { tytul, opis } = Astro.props;
+const kanoniczny = new URL(Astro.url.pathname, Astro.site).href;
+
+// Dane strukturalne – tylko to, co wiemy na pewno.
+const schema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  name: site.nazwa,
+  url: kanoniczny,
+  description: opis,
+  makesOffer: site.uslugi.map((u) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: u.nazwa } })),
+};
+if (site.telefon) schema.telephone = site.telefon;
+if (site.email) schema.email = site.email;
+if (site.baza) schema.address = { '@type': 'PostalAddress', addressLocality: site.baza, addressCountry: 'PL' };
+if (site.miejscowosci.length) schema.areaServed = site.miejscowosci;
+const sameAs = [site.facebook, site.google].filter(Boolean);
+if (sameAs.length) schema.sameAs = sameAs;
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tytul}</title>
+    <meta name="description" content={opis} />
+    {site.koncepcja && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={kanoniczny} />
+    <meta name="theme-color" content="#1F2D24" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:title" content={tytul} />
+    <meta property="og:description" content={opis} />
+    <meta property="og:url" content={kanoniczny} />
+    <meta property="og:site_name" content={site.nazwa} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body data-demo={trybDemo ? 'tak' : undefined}>
+    <a class="skip" href="#tresc">Przejdź do treści</a>
+
+    {
+      site.koncepcja && (
+        <div class="koncepcja-pasek">
+          <p>
+            Wstępna koncepcja nowej strony przygotowana przez{' '}
+            <a href={site.witrynownia} rel="noopener">Witrynownię</a>. To nie jest oficjalna strona {site.nazwa}.
+          </p>
+        </div>
+      )
+    }
+
+    <slot />
+
+    {
+      trybDemo && (
+        <dialog class="demo" id="demo-okno" aria-labelledby="demo-tytul">
+          <form method="dialog" class="demo__ramka">
+            <p class="demo__znacznik">Tryb demo</p>
+            <h2 id="demo-tytul" class="demo__tytul">
+              Numer telefonu – <span class="brak">[DO UZUPEŁNIENIA]</span>
+            </h2>
+            <p class="demo__tekst" data-demo-tekst>
+              W gotowej stronie ten przycisk od razu otworzy rozmowę, SMS albo WhatsApp z numerem firmy.
+            </p>
+            <pre class="demo__wiadomosc" data-demo-wiadomosc hidden />
+            <button class="btn btn--ciemny" value="ok">
+              Rozumiem
+            </button>
+          </form>
+        </dialog>
+      )
+    }
+
+    <script>
+      // Pojawianie się sekcji
+      const elementy = document.querySelectorAll('.pojaw');
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver(
+          (wpisy) => {
+            for (const w of wpisy) {
+              if (w.isIntersecting) {
+                w.target.classList.add('widoczne');
+                obs.unobserve(w.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        elementy.forEach((el) => obs.observe(el));
+      } else {
+        elementy.forEach((el) => el.classList.add('widoczne'));
+      }
+
+      // Tryb demo: przyciski kontaktu pokazują komunikat zamiast dzwonić
+      const okno = document.getElementById('demo-okno') as HTMLDialogElement | null;
+      if (okno) {
+        const tekst = okno.querySelector('[data-demo-tekst]') as HTMLElement;
+        const wiad = okno.querySelector('[data-demo-wiadomosc]') as HTMLElement;
+        const opisy: Record<string, string> = {
+          tel: 'W gotowej stronie ten przycisk od razu wybierze numer firmy – wystarczy jedno dotknięcie na telefonie.',
+          sms: 'W gotowej stronie ten przycisk otworzy SMS do firmy z gotowym tekstem. Zdjęcie działki można dołączyć od razu w wiadomości.',
+          wa: 'W gotowej stronie ten przycisk otworzy WhatsApp z numerem firmy i gotowym tekstem wiadomości.',
+        };
+        document.addEventListener('click', (e) => {
+          const link = (e.target as HTMLElement).closest('[data-kontakt]') as HTMLElement | null;
+          if (!link) return;
+          e.preventDefault();
+          const rodzaj = link.dataset.kontakt || 'tel';
+          tekst.textContent = opisy[rodzaj] || opisy.tel;
+          const tresc = link.dataset.wiadomosc;
+          wiad.hidden = !tresc;
+          wiad.textContent = tresc ? `Treść wiadomości:\n${tresc}` : '';
+          okno.showModal();
+        });
+        okno.addEventListener('click', (e) => {
+          if (e.target === okno) okno.close();
+        });
+      }
+    </script>
+
+    <style is:global>
+      .koncepcja-pasek {
+        background: var(--c-ciemny);
+        color: var(--c-na-ciemnym-2);
+        font-size: 0.82rem;
+        line-height: 1.4;
+        text-align: center;
+        padding: 0.55rem var(--margines);
+        border-bottom: 3px solid var(--c-akcent);
+      }
+      .koncepcja-pasek p {
+        margin: 0;
+      }
+      .koncepcja-pasek a {
+        color: var(--c-na-ciemnym);
+        font-weight: 700;
+      }
+      .demo {
+        border: 0;
+        padding: 0;
+        border-radius: var(--r-duzy);
+        max-width: min(30rem, calc(100vw - 2rem));
+        box-shadow: var(--cien-wysoki);
+        background: var(--c-tlo);
+        color: var(--c-tekst);
+      }
+      .demo::backdrop {
+        background: rgb(20 28 22 / 0.6);
+      }
+      .demo__ramka {
+        padding: 1.5rem;
+      }
+      .demo__znacznik {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        background: var(--c-piasek);
+        border-radius: 999px;
+        padding: 0.2rem 0.7rem;
+        margin-bottom: 0.8rem;
+      }
+      .demo__tytul {
+        font-size: 1.35rem;
+      }
+      .demo__wiadomosc {
+        white-space: pre-wrap;
+        font-family: var(--f-tekst);
+        font-size: 0.92rem;
+        background: var(--c-piasek-jasny);
+        border-left: 4px solid var(--c-akcent);
+        border-radius: 6px;
+        padding: 0.75rem 0.9rem;
+        margin: 0 0 1.2rem;
+      }
+    </style>
+  </body>
+</html>

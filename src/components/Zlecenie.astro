@@ -1,0 +1,458 @@
+---
+import Ikona from './Ikona.astro';
+import { site, numerMiedzynarodowy, trybDemo } from '../data/site';
+
+const prace = [...site.uslugi.map((u) => ({ nazwa: u.nazwa, wSms: u.wSms })), { nazwa: 'Inne prace ziemne', wSms: 'inne prace ziemne' }];
+const terminy = ['Jak najszybciej', 'W ciągu miesiąca', 'Za 1–3 miesiące', 'Jeszcze nie wiem'];
+---
+
+<div class="kreator" data-kreator data-numer={numerMiedzynarodowy} data-demo={trybDemo ? 'tak' : undefined}>
+  <div class="kreator__gora">
+    <h3 class="kreator__tytul">Opisz zlecenie w 3 krokach</h3>
+    <p class="kreator__podtytul">Na końcu wyślesz gotową wiadomość SMS-em albo na WhatsApp – możesz od razu dołączyć zdjęcie działki.</p>
+    <ol class="kreator__postep" aria-label="Postęp" role="list">
+      <li data-wskaznik="1" class="aktywny">Prace</li>
+      <li data-wskaznik="2">Miejsce</li>
+      <li data-wskaznik="3">Termin</li>
+      <li data-wskaznik="4">Wyślij</li>
+    </ol>
+  </div>
+
+  <form class="kreator__form" novalidate data-kreator-form>
+    <fieldset class="krok-k" data-krok="1">
+      <legend>1. Jakie prace są potrzebne?</legend>
+      <div class="opcje">
+        {
+          prace.map((p, i) => (
+            <label class="opcja">
+              <input type="radio" name="praca" value={p.wSms} required={i === 0} />
+              <span>{p.nazwa}</span>
+            </label>
+          ))
+        }
+      </div>
+      <p class="krok-k__blad" data-blad hidden>Wybierz rodzaj prac.</p>
+      <div class="krok-k__nawigacja">
+        <button type="button" class="btn btn--ciemny" data-dalej>
+          Dalej <Ikona nazwa="strzalka" rozmiar={20} />
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="krok-k" data-krok="2">
+      <legend>2. Gdzie?</legend>
+      <label class="pole">
+        <span>Miejscowość</span>
+        <input type="text" name="miejscowosc" autocomplete="address-level2" list="lista-miejscowosci" required />
+      </label>
+      {
+        site.miejscowosci.length > 0 && (
+          <datalist id="lista-miejscowosci">
+            {site.miejscowosci.map((m) => (
+              <option value={m} />
+            ))}
+          </datalist>
+        )
+      }
+      <p class="krok-k__blad" data-blad hidden>Wpisz miejscowość.</p>
+      <div class="krok-k__nawigacja">
+        <button type="button" class="btn btn--obrys" data-wstecz><Ikona nazwa="wstecz" rozmiar={20} /> Wstecz</button>
+        <button type="button" class="btn btn--ciemny" data-dalej>Dalej <Ikona nazwa="strzalka" rozmiar={20} /></button>
+      </div>
+    </fieldset>
+
+    <fieldset class="krok-k" data-krok="3">
+      <legend>3. Kiedy?</legend>
+      <div class="opcje opcje--waskie">
+        {
+          terminy.map((t, i) => (
+            <label class="opcja">
+              <input type="radio" name="termin" value={t} required={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))
+        }
+      </div>
+      <label class="pole">
+        <span>Dodatkowe informacje <small>(nieobowiązkowo – np. wymiary, dojazd na działkę)</small></span>
+        <textarea name="uwagi" rows="3" maxlength="400"></textarea>
+      </label>
+      <p class="krok-k__blad" data-blad hidden>Wybierz termin.</p>
+      <div class="krok-k__nawigacja">
+        <button type="button" class="btn btn--obrys" data-wstecz><Ikona nazwa="wstecz" rozmiar={20} /> Wstecz</button>
+        <button type="button" class="btn btn--ciemny" data-dalej>Pokaż wiadomość <Ikona nazwa="strzalka" rozmiar={20} /></button>
+      </div>
+    </fieldset>
+
+    <fieldset class="krok-k" data-krok="4">
+      <legend>Twoja wiadomość jest gotowa</legend>
+      <p class="podglad" data-podglad aria-live="polite"></p>
+      <p class="kreator__zdjecie">
+        <Ikona nazwa="aparat" rozmiar={20} />
+        Po otwarciu wiadomości dołącz zdjęcie działki – to bardzo pomaga.
+      </p>
+      <div class="kreator__wyslij">
+        <a class="btn btn--duzy" href="#zlecenie" data-kontakt="sms" data-link="sms">
+          <Ikona nazwa="wiadomosc" />Wyślij SMS
+        </a>
+        <a class="btn btn--duzy btn--wa" href="#zlecenie" data-kontakt="wa" data-link="wa" rel="noopener">
+          <Ikona nazwa="czat" />Wyślij na WhatsApp
+        </a>
+      </div>
+      <div class="krok-k__nawigacja">
+        <button type="button" class="btn btn--obrys" data-wstecz><Ikona nazwa="wstecz" rozmiar={20} /> Popraw</button>
+        <button type="reset" class="kreator__od-nowa" data-od-nowa>Zacznij od nowa</button>
+      </div>
+    </fieldset>
+  </form>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-kreator]').forEach((kreator) => {
+    const form = kreator.querySelector('form') as HTMLFormElement;
+    const kroki = [...form.querySelectorAll<HTMLFieldSetElement>('[data-krok]')];
+    const wskazniki = [...kreator.querySelectorAll<HTMLElement>('[data-wskaznik]')];
+    const numer = kreator.dataset.numer || '';
+    const demo = kreator.dataset.demo === 'tak';
+    const podglad = form.querySelector('[data-podglad]') as HTMLElement;
+    const sms = form.querySelector('[data-link="sms"]') as HTMLAnchorElement;
+    const wa = form.querySelector('[data-link="wa"]') as HTMLAnchorElement;
+    let biezacy = 0;
+
+    kreator.classList.add('kreator--js');
+
+    const pokaz = (i: number, fokus = true) => {
+      biezacy = i;
+      kroki.forEach((k, j) => (k.hidden = j !== i));
+      wskazniki.forEach((w, j) => {
+        w.classList.toggle('aktywny', j === i);
+        w.classList.toggle('zrobiony', j < i);
+        if (j === i) w.setAttribute('aria-current', 'step');
+        else w.removeAttribute('aria-current');
+      });
+      if (fokus) (kroki[i].querySelector('legend') as HTMLElement).focus({ preventScroll: false });
+    };
+    kroki.forEach((k) => k.querySelector('legend')?.setAttribute('tabindex', '-1'));
+
+    const wartosc = (nazwa: string) => {
+      const pole = form.elements.namedItem(nazwa) as RadioNodeList | HTMLInputElement | null;
+      return pole ? String(pole.value || '').trim() : '';
+    };
+
+    const sprawdz = (i: number) => {
+      const wymagane = ['praca', 'miejscowosc', 'termin'][i];
+      if (!wymagane) return true;
+      const ok = wartosc(wymagane) !== '';
+      const blad = kroki[i].querySelector('[data-blad]') as HTMLElement;
+      blad.hidden = ok;
+      if (!ok) (kroki[i].querySelector('input') as HTMLInputElement).focus();
+      return ok;
+    };
+
+    const tresc = () => {
+      const uwagi = wartosc('uwagi');
+      return [
+        `Dzień dobry, potrzebuję: ${wartosc('praca')}.`,
+        `Miejscowość: ${wartosc('miejscowosc')}.`,
+        `Termin: ${wartosc('termin').toLowerCase()}.`,
+        uwagi ? `Dodatkowo: ${uwagi}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    };
+
+    const przygotuj = () => {
+      const t = tresc();
+      podglad.textContent = t;
+      if (demo) {
+        sms.dataset.wiadomosc = t;
+        wa.dataset.wiadomosc = t;
+      } else {
+        sms.href = `sms:+${numer}?body=${encodeURIComponent(t)}`;
+        wa.href = `https://wa.me/${numer}?text=${encodeURIComponent(t)}`;
+        wa.target = '_blank';
+      }
+    };
+
+    form.addEventListener('click', (e) => {
+      const el = e.target as HTMLElement;
+      if (el.closest('[data-dalej]')) {
+        if (!sprawdz(biezacy)) return;
+        if (biezacy === 2) przygotuj();
+        pokaz(Math.min(biezacy + 1, kroki.length - 1));
+      } else if (el.closest('[data-wstecz]')) {
+        pokaz(Math.max(biezacy - 1, 0));
+      }
+    });
+    // Wybór rodzaju prac / terminu od razu przechodzi dalej (wygodne na telefonie)
+    form.addEventListener('change', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.type !== 'radio') return;
+      (kroki[biezacy].querySelector('[data-blad]') as HTMLElement).hidden = true;
+      if (el.name === 'praca') pokaz(1);
+    });
+    form.addEventListener('keydown', (e) => {
+      const el = e.target as HTMLElement;
+      if (e.key === 'Enter' && el.tagName === 'INPUT' && (el as HTMLInputElement).type === 'text') {
+        e.preventDefault();
+        (kroki[biezacy].querySelector('[data-dalej]') as HTMLButtonElement)?.click();
+      }
+    });
+    form.addEventListener('reset', () => setTimeout(() => pokaz(0), 0));
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    pokaz(0, false);
+  });
+</script>
+
+<style>
+  .kreator {
+    background: #fff;
+    border: 1px solid var(--c-linia);
+    border-radius: var(--r-duzy);
+    box-shadow: var(--cien-wysoki);
+    overflow: hidden;
+  }
+  .kreator__gora {
+    background: var(--c-piasek-jasny);
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--c-linia);
+  }
+  .kreator__tytul {
+    font-size: 1.35rem;
+    margin-bottom: 0.3rem;
+  }
+  .kreator__podtytul {
+    font-size: 0.95rem;
+    color: var(--c-tekst-2);
+    margin-bottom: 1rem;
+  }
+  .kreator__postep {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: none;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+    counter-reset: k;
+  }
+  .kreator--js .kreator__postep {
+    display: grid;
+  }
+  .kreator__postep li {
+    counter-increment: k;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--c-tekst-2);
+    padding-top: 0.5rem;
+    border-top: 4px solid var(--c-linia);
+    transition: border-color 0.2s ease;
+  }
+  .kreator__postep li.zrobiony {
+    border-color: var(--c-braz-jasny);
+  }
+  .kreator__postep li.aktywny {
+    border-color: var(--c-akcent);
+    color: var(--c-ciemny);
+  }
+
+  .kreator__form {
+    padding: 1.25rem;
+  }
+  .krok-k {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .krok-k + .krok-k {
+    margin-top: 2rem;
+  }
+  .kreator--js .krok-k + .krok-k {
+    margin-top: 0;
+  }
+  .krok-k legend {
+    font-family: var(--f-naglowki);
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--c-ciemny);
+    padding: 0;
+    margin-bottom: 0.9rem;
+  }
+  .opcje {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .opcja {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  .opcja input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .opcja span {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.55rem 0.9rem 0.55rem 2.6rem;
+    border: 2px solid var(--c-linia);
+    border-radius: var(--r);
+    font-weight: 600;
+    font-size: 0.96rem;
+    line-height: 1.25;
+    color: var(--c-ciemny);
+    background: var(--c-tlo);
+    position: relative;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .opcja span::before {
+    content: '';
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 50%;
+    border: 2px solid var(--c-braz-jasny);
+    background: #fff;
+  }
+  .opcja:hover span {
+    border-color: var(--c-braz-jasny);
+  }
+  .opcja input:checked + span {
+    border-color: var(--c-akcent);
+    background: #fff3ea;
+  }
+  .opcja input:checked + span::before {
+    border-color: var(--c-akcent);
+    background: radial-gradient(circle, var(--c-akcent) 0 4.5px, #fff 5px);
+  }
+  .opcja input:focus-visible + span {
+    outline: 3px solid var(--c-akcent);
+    outline-offset: 2px;
+  }
+  .pole {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    font-weight: 700;
+    color: var(--c-ciemny);
+  }
+  .pole small {
+    font-weight: 400;
+    color: var(--c-tekst-2);
+  }
+  .pole input,
+  .pole textarea {
+    font: inherit;
+    font-weight: 400;
+    color: var(--c-tekst);
+    background: var(--c-tlo);
+    border: 2px solid #c8b996;
+    border-radius: var(--r);
+    padding: 0.75rem 0.9rem;
+    min-height: 52px;
+    width: 100%;
+  }
+  .pole textarea {
+    resize: vertical;
+  }
+  .pole input:focus-visible,
+  .pole textarea:focus-visible {
+    outline: 3px solid var(--c-akcent);
+    outline-offset: 1px;
+    border-color: var(--c-ciemny);
+  }
+  .opcje--waskie {
+    margin-bottom: 1rem;
+  }
+  .krok-k__blad {
+    color: #9b2c0c;
+    font-weight: 700;
+    margin: 0.75rem 0 0;
+  }
+  .krok-k__nawigacja {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+    align-items: center;
+  }
+  .krok-k__nawigacja [data-dalej] {
+    margin-left: auto;
+  }
+  .podglad {
+    white-space: pre-line;
+    background: var(--c-piasek-jasny);
+    border-left: 4px solid var(--c-akcent);
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+    color: var(--c-ciemny);
+    font-weight: 500;
+  }
+  .kreator__zdjecie {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.95rem;
+    color: var(--c-tekst-2);
+  }
+  .kreator__zdjecie :global(.ikona) {
+    flex: none;
+    color: var(--c-akcent-ciemny);
+  }
+  .kreator__wyslij {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .btn--wa {
+    --tlo: var(--c-ciemny);
+    --kolor: var(--c-na-ciemnym);
+  }
+  .btn--wa:hover {
+    background: var(--c-ciemny-3);
+  }
+  .kreator__od-nowa {
+    margin-left: auto;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--c-akcent-ciemny);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+    min-height: 48px;
+    padding: 0 0.5rem;
+  }
+  .js .krok-k:not([data-krok='1']) {
+    /* zanim skrypt się uruchomi – nie pokazuj kolejnych kroków */
+    display: none;
+  }
+  .kreator--js .krok-k:not([hidden]) {
+    display: block;
+  }
+  .krok-k[hidden] {
+    display: none !important;
+  }
+
+  @media (min-width: 560px) {
+    .opcje {
+      grid-template-columns: 1fr 1fr;
+    }
+    .kreator__wyslij {
+      grid-template-columns: 1fr 1fr;
+    }
+    .kreator__gora,
+    .kreator__form {
+      padding-inline: 1.6rem;
+    }
+  }
+</style>

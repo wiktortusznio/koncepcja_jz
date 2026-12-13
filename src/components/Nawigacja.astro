@@ -1,0 +1,195 @@
+---
+import Logo from './Logo.astro';
+import Ikona from './Ikona.astro';
+import { site, linkTel, linkSms } from '../data/site';
+
+const linki = [
+  { href: '#uslugi', tekst: 'Usługi' },
+  { href: '#realizacje', tekst: 'Realizacje' },
+  { href: '#obszar', tekst: 'Obszar' },
+  { href: '#kontakt', tekst: 'Kontakt' },
+];
+---
+
+<header class="nav" data-nav>
+  <div class="kontener nav__wnetrze">
+    <Logo />
+    <nav class="nav__menu" id="menu" aria-label="Główne">
+      <ul>
+        {
+          linki.map((l) => (
+            <li>
+              <a href={l.href}>{l.tekst}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a class="btn nav__tel" href={linkTel} data-kontakt="tel">
+      <Ikona nazwa="telefon" rozmiar={20} />
+      <span>{site.telefon || 'Zadzwoń'}</span>
+    </a>
+    <button class="nav__przelacz" type="button" aria-expanded="false" aria-controls="menu" data-przelacz>
+      <span class="sr-only">Menu</span>
+      <Ikona nazwa="menu" klasa="ikona-otworz" />
+      <Ikona nazwa="zamknij" klasa="ikona-zamknij" />
+    </button>
+  </div>
+</header>
+
+<div class="pasek-dolny" aria-label="Szybki kontakt" role="group">
+  <a class="btn" href={linkTel} data-kontakt="tel">
+    <Ikona nazwa="telefon" rozmiar={22} />
+    Zadzwoń
+  </a>
+  <a class="btn btn--ciemny" href={linkSms()} data-kontakt="sms">
+    <Ikona nazwa="wiadomosc" rozmiar={22} />
+    SMS
+  </a>
+</div>
+
+<script>
+  const nav = document.querySelector('[data-nav]') as HTMLElement;
+  const btn = nav.querySelector('[data-przelacz]') as HTMLButtonElement;
+  const ustaw = (otwarte: boolean) => {
+    btn.setAttribute('aria-expanded', String(otwarte));
+    nav.classList.toggle('nav--otwarte', otwarte);
+  };
+  btn.addEventListener('click', () => ustaw(btn.getAttribute('aria-expanded') !== 'true'));
+  nav.querySelectorAll('.nav__menu a').forEach((a) => a.addEventListener('click', () => ustaw(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('nav--otwarte')) {
+      ustaw(false);
+      btn.focus();
+    }
+  });
+  const cien = () => nav.classList.toggle('nav--przewiniete', window.scrollY > 8);
+  cien();
+  window.addEventListener('scroll', cien, { passive: true });
+</script>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(251 248 242 / 0.96);
+    border-bottom: 1px solid transparent;
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .nav--przewiniete {
+    border-color: var(--c-linia);
+    box-shadow: 0 6px 20px -16px rgb(31 45 36 / 0.5);
+  }
+  .nav__wnetrze {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--nav-h);
+  }
+  .nav__menu {
+    margin-left: auto;
+  }
+  .nav__menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 0.25rem;
+  }
+  .nav__menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 0.85rem;
+    color: var(--c-ciemny);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+  }
+  .nav__menu a:hover {
+    background: var(--c-piasek-jasny);
+  }
+  .nav__tel {
+    min-height: 48px;
+    padding-inline: 1.1rem;
+  }
+  .nav__przelacz {
+    display: none;
+  }
+
+  .pasek-dolny {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    .nav__tel {
+      display: none;
+    }
+    .nav__przelacz {
+      display: inline-grid;
+      place-items: center;
+      margin-left: auto;
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--c-ciemny);
+      border-radius: var(--r);
+      background: transparent;
+      color: var(--c-ciemny);
+      cursor: pointer;
+    }
+    .nav__przelacz :global(.ikona-zamknij) {
+      display: none;
+    }
+    .nav--otwarte .nav__przelacz :global(.ikona-zamknij) {
+      display: block;
+    }
+    .nav--otwarte .nav__przelacz :global(.ikona-otworz) {
+      display: none;
+    }
+    .nav__menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--c-tlo);
+      border-bottom: 1px solid var(--c-linia);
+      box-shadow: 0 16px 24px -18px rgb(31 45 36 / 0.5);
+      padding: 0.5rem var(--margines) 1rem;
+    }
+    .nav--otwarte .nav__menu {
+      display: block;
+    }
+    .nav__menu ul {
+      flex-direction: column;
+    }
+    .nav__menu a {
+      width: 100%;
+      font-size: 1.1rem;
+      border-bottom: 1px solid var(--c-linia);
+      border-radius: 0;
+    }
+
+    .pasek-dolny {
+      position: fixed;
+      z-index: 60;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      padding: 0.6rem var(--margines) calc(0.6rem + env(safe-area-inset-bottom));
+      background: rgb(251 248 242 / 0.97);
+      border-top: 1px solid var(--c-linia);
+      box-shadow: 0 -10px 24px -18px rgb(31 45 36 / 0.5);
+    }
+    .pasek-dolny .btn {
+      min-height: 54px;
+      font-size: 1.08rem;
+    }
+  }
+</style>

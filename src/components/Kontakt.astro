@@ -1,0 +1,229 @@
+---
+import Zlecenie from './Zlecenie.astro';
+import Ikona from './Ikona.astro';
+import Brak from './Brak.astro';
+import { site, linkTel, faq } from '../data/site';
+
+const pytania = faq();
+---
+
+<section class="sekcja kontakt" id="kontakt" aria-labelledby="kontakt-tytul">
+  <div class="kontener">
+    <header class="kontakt__naglowek pojaw" id="zlecenie">
+      <p class="etykieta">Opisz zlecenie</p>
+      <h2 id="kontakt-tytul">Napisz, co trzeba wykopać</h2>
+      <p class="wstep">Trzy krótkie pytania i gotowa wiadomość – bez formularzy i zakładania kont.</p>
+    </header>
+
+    <div class="kontakt__siatka">
+      <div class="pojaw">
+        <Zlecenie />
+      </div>
+
+      <aside class="dane na-ciemnym pojaw" aria-labelledby="dane-tytul">
+        <h3 id="dane-tytul">Kontakt bezpośredni</h3>
+        <ul class="dane__lista" role="list">
+          <li>
+            <span class="dane__ikona"><Ikona nazwa="telefon" /></span>
+            <span>
+              <span class="dane__etykieta">Telefon</span>
+              {site.telefon ? <a class="dane__duzy" href={linkTel}>{site.telefon}</a> : <Brak />}
+            </span>
+          </li>
+          <li>
+            <span class="dane__ikona"><Ikona nazwa="mail" /></span>
+            <span>
+              <span class="dane__etykieta">E-mail</span>
+              {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <Brak co="e-mail lub brak" />}
+            </span>
+          </li>
+          <li>
+            <span class="dane__ikona"><Ikona nazwa="profil" /></span>
+            <span>
+              <span class="dane__etykieta">Facebook</span>
+              {site.facebook ? <a href={site.facebook} rel="noopener" target="_blank">Profil na Facebooku</a> : <Brak co="adres profilu" />}
+            </span>
+          </li>
+          <li>
+            <span class="dane__ikona"><Ikona nazwa="opinie" /></span>
+            <span>
+              <span class="dane__etykieta">Wizytówka Google</span>
+              {site.google ? <a href={site.google} rel="noopener" target="_blank">Zobacz opinie w Google</a> : <>Zobacz opinie w Google <Brak co="link" /></>}
+            </span>
+          </li>
+          <li>
+            <span class="dane__ikona"><Ikona nazwa="pinezka" /></span>
+            <span>
+              <span class="dane__etykieta">Baza</span>
+              {site.baza || <Brak co="miejscowość" />}
+            </span>
+          </li>
+        </ul>
+        <a class="btn btn--duzy dane__btn" href={linkTel} data-kontakt="tel">
+          <Ikona nazwa="telefon" />
+          Zadzwoń teraz
+        </a>
+      </aside>
+    </div>
+
+    {
+      pytania.length > 0 && (
+        <div class="faq pojaw">
+          <h3 class="faq__tytul">Częste pytania</h3>
+          <div class="faq__lista">
+            {pytania.map((p) => (
+              <details class="faq__el">
+                <summary>
+                  {p.pytanie}
+                  <span class="faq__znak" aria-hidden="true" />
+                </summary>
+                <p>{p.odpowiedz}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .kontakt__naglowek {
+    max-width: 40rem;
+    margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+    scroll-margin-top: calc(var(--nav-h) + 12px);
+  }
+  .kontakt__siatka {
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .dane {
+    background: var(--c-ciemny);
+    color: var(--c-na-ciemnym-2);
+    border-radius: var(--r-duzy);
+    padding: 1.5rem;
+  }
+  .dane h3 {
+    color: var(--c-na-ciemnym);
+    font-size: 1.3rem;
+  }
+  .dane__lista {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .dane__lista > li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 0.85rem;
+    align-items: center;
+  }
+  .dane__ikona {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--c-ciemny-2);
+    color: var(--c-akcent);
+  }
+  .dane__etykieta {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c-na-ciemnym-2);
+    opacity: 0.85;
+  }
+  .dane a:not(.btn) {
+    color: var(--c-na-ciemnym);
+    font-weight: 600;
+  }
+  .dane__duzy {
+    font-family: var(--f-naglowki);
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .dane__btn {
+    width: 100%;
+  }
+
+  .faq {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    max-width: 52rem;
+  }
+  .faq__tytul {
+    font-size: 1.5rem;
+  }
+  .faq__lista {
+    border-top: 2px solid var(--c-ciemny);
+  }
+  .faq__el {
+    border-bottom: 1px solid var(--c-linia);
+  }
+  .faq__el summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 56px;
+    padding: 0.8rem 0;
+    font-family: var(--f-naglowki);
+    font-weight: 700;
+    font-size: 1.08rem;
+    color: var(--c-ciemny);
+    cursor: pointer;
+  }
+  .faq__el summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__znak {
+    flex: none;
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--c-piasek);
+  }
+  .faq__znak::before,
+  .faq__znak::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 2.5px;
+    margin: -1.25px 0 0 -6px;
+    background: var(--c-ciemny);
+    border-radius: 2px;
+    transition: transform 0.2s ease;
+  }
+  .faq__znak::after {
+    transform: rotate(90deg);
+  }
+  .faq__el[open] .faq__znak::after {
+    transform: rotate(0deg);
+  }
+  .faq__el p {
+    margin: 0 0 1.1rem;
+    max-width: 44rem;
+    color: var(--c-tekst-2);
+  }
+
+  @media (min-width: 1000px) {
+    .kontakt__siatka {
+      grid-template-columns: 1.6fr 1fr;
+      gap: 2rem;
+    }
+    .dane {
+      position: sticky;
+      top: calc(var(--nav-h) + 1.5rem);
+    }
+  }
+</style>

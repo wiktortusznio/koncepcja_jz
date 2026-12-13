@@ -1,0 +1,261 @@
+---
+import Foto from './Foto.astro';
+import Brak from './Brak.astro';
+import Ikona from './Ikona.astro';
+import { realizacje, przedPo } from '../data/realizacje';
+import { zdjecie } from '../lib/zdjecia';
+
+const zaslepkaPP = !zdjecie(przedPo.przed.plik) || !zdjecie(przedPo.po.plik);
+const brakPodpisow = realizacje.some((r) => !r.podpis);
+---
+
+<section class="sekcja realizacje" id="realizacje" aria-labelledby="realizacje-tytul">
+  <div class="kontener">
+    <header class="realizacje__naglowek pojaw">
+      <p class="etykieta">Realizacje</p>
+      <h2 id="realizacje-tytul">Przed i po – zobacz różnicę</h2>
+      <p class="wstep">Przesuń suwak, żeby porównać ten sam teren przed pracą koparki i po niej.</p>
+    </header>
+
+    <div class="realizacje__uklad">
+      <figure class="porownanie pojaw">
+        <div class="porownanie__ramka" data-porownanie style="--poz:50%">
+          <div class="porownanie__warstwa porownanie__przed">
+            <Foto
+              plik={przedPo.przed.plik}
+              alt={przedPo.przed.alt}
+              podpisZaslepki="W finalnej wersji: zdjęcie terenu przed pracą"
+              szer={1200}
+              wys={900}
+            />
+          </div>
+          <div class="porownanie__warstwa porownanie__po">
+            <Foto
+              plik={przedPo.po.plik}
+              alt={przedPo.po.alt}
+              podpisZaslepki="W finalnej wersji: ten sam teren po pracy"
+              szer={1200}
+              wys={900}
+              klasa="foto--po"
+            />
+          </div>
+          {zaslepkaPP && <span class="porownanie__info">W finalnej wersji: zdjęcia tego samego miejsca przed i po pracy</span>}
+          <span class="porownanie__chip porownanie__chip--przed" aria-hidden="true">Przed</span>
+          <span class="porownanie__chip porownanie__chip--po" aria-hidden="true">Po</span>
+          <div class="porownanie__linia" aria-hidden="true">
+            <span class="porownanie__uchwyt"><Ikona nazwa="suwak" rozmiar={22} /></span>
+          </div>
+          <input
+            class="porownanie__suwak"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            step="1"
+            aria-label="Porównanie: przesuń w lewo, aby zobaczyć „po”, w prawo – „przed”"
+            aria-valuetext="50% zdjęcia „przed”"
+          />
+        </div>
+        <figcaption class="realizacje__podpis">
+          {przedPo.podpis || <Brak co="czego dotyczy para przed/po, miejscowość" />}
+        </figcaption>
+      </figure>
+
+      <ul class="galeria pojaw" role="list">
+        {
+          realizacje.map((r, i) => (
+            <li class="galeria__el">
+              <figure>
+                <Foto plik={r.plik} alt={r.alt} podpisZaslepki={`Zdjęcie z pracy ${i + 1}`} szer={800} wys={600} />
+                {r.podpis && <figcaption class="realizacje__podpis">{r.podpis}</figcaption>}
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        brakPodpisow && (
+          <p class="realizacje__podpis realizacje__uwaga">
+            W finalnej wersji: zdjęcia prac firmy. Krótkie podpisy (co i gdzie): <Brak />
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-porownanie]').forEach((ramka) => {
+    const suwak = ramka.querySelector('input') as HTMLInputElement;
+    const ustaw = () => {
+      ramka.style.setProperty('--poz', `${suwak.value}%`);
+      suwak.setAttribute('aria-valuetext', `${suwak.value}% zdjęcia „przed”`);
+    };
+    suwak.addEventListener('input', ustaw);
+    ustaw();
+  });
+</script>
+
+<style>
+  .realizacje__naglowek {
+    max-width: 40rem;
+    margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+  }
+  .realizacje__uklad {
+    display: grid;
+    gap: 1.75rem;
+  }
+  figure {
+    margin: 0;
+  }
+  .realizacje__podpis {
+    font-size: 0.9rem;
+    color: var(--c-tekst-2);
+    margin-top: 0.5rem;
+  }
+
+  /* --- suwak przed/po --- */
+  .porownanie__ramka {
+    position: relative;
+    border-radius: var(--r-duzy);
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: var(--cien);
+    touch-action: pan-y;
+  }
+  .porownanie__warstwa :global(.foto) {
+    border-radius: 0;
+  }
+  .porownanie__po {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--poz));
+  }
+  .porownanie__po :global(.foto--zaslepka) {
+    background-image:
+      repeating-linear-gradient(180deg, transparent 0 30px, rgb(31 45 36 / 0.06) 30px 32px),
+      linear-gradient(180deg, #dfe6d3 0%, #c9d4b8 100%);
+  }
+  .porownanie__po :global(.foto__podpis) {
+    left: auto;
+    right: 0.75rem;
+  }
+  .porownanie__przed :global(.foto__podpis) {
+    right: auto;
+  }
+  .porownanie__warstwa :global(.foto__plik),
+  .porownanie__warstwa :global(.foto__podpis) {
+    display: none;
+  }
+  .porownanie__info {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: 0.75rem;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 1.5rem);
+    text-align: center;
+    padding: 0.4rem 0.8rem;
+    background: rgb(255 253 248 / 0.94);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--c-ciemny);
+    pointer-events: none;
+  }
+  .porownanie__chip {
+    position: absolute;
+    top: 0.75rem;
+    z-index: 2;
+    font-family: var(--f-naglowki);
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .porownanie__chip--przed {
+    left: 0.75rem;
+    background: var(--c-ciemny);
+    color: var(--c-na-ciemnym);
+  }
+  .porownanie__chip--po {
+    right: 0.75rem;
+    background: var(--c-akcent);
+    color: var(--c-ciemny);
+  }
+  .porownanie__linia {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--poz);
+    width: 4px;
+    margin-left: -2px;
+    background: var(--c-tlo);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .porownanie__uchwyt {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--c-akcent);
+    color: var(--c-ciemny);
+    border: 3px solid var(--c-tlo);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+  }
+  .porownanie__suwak {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 3;
+  }
+  .porownanie__ramka:has(.porownanie__suwak:focus-visible) .porownanie__uchwyt {
+    outline: 3px solid var(--c-ciemny);
+    outline-offset: 3px;
+  }
+
+  /* --- galeria --- */
+  .galeria {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+  }
+  .galeria :global(.foto__podpis) {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.6rem;
+  }
+  .galeria :global(.foto__plik) {
+    font-size: 0.62rem;
+  }
+
+  .realizacje__uwaga {
+    margin: -0.5rem 0 0;
+  }
+  @media (min-width: 800px) {
+    .galeria {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+    }
+    .porownanie__warstwa :global(.foto) {
+      aspect-ratio: 16 / 8 !important;
+    }
+  }
+</style>

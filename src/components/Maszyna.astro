@@ -1,0 +1,134 @@
+---
+// Proste sylwetki maszyn (widok z boku), rysowane od zera – bez znaków i barw producentów.
+import type { TypMaszyny } from '../data/site';
+interface Props {
+  typ: TypMaszyny;
+  klasa?: string;
+  tytul?: string;
+}
+const { typ, klasa = '', tytul } = Astro.props;
+---
+
+<svg
+  class={`maszyna ${klasa}`}
+  viewBox="0 0 240 140"
+  role={tytul ? 'img' : undefined}
+  aria-label={tytul}
+  aria-hidden={tytul ? undefined : 'true'}
+  focusable="false"
+>
+  <line x1="4" y1="133" x2="236" y2="133" class="m-grunt" />
+  {
+    (typ === 'minikoparka' || typ === 'koparka') && (
+      <g>
+        {/* ramię i łyżka */}
+        <path class="m-ramie" d="M96 84 L140 40 Q147 33 154 40 L188 80" />
+        <path class="m-silownik" d="M104 70 L134 44" />
+        <path class="m-korpus" d="M180 72 q20 -4 28 10 q3 16 -10 26 l-9 -6 q8 -9 2 -19 z" />
+        <path class="m-zab" d="M199 108 l-3 7 M191 103 l-5 6" />
+        {/* gąsienica */}
+        <rect class="m-korpus" x="34" y="104" width="116" height="25" rx="12.5" />
+        <circle class="m-tlo" cx="47" cy="116.5" r="7" />
+        <circle class="m-tlo" cx="137" cy="116.5" r="7" />
+        <circle class="m-tlo" cx="74" cy="120" r="3.5" />
+        <circle class="m-tlo" cx="92" cy="120" r="3.5" />
+        <circle class="m-tlo" cx="110" cy="120" r="3.5" />
+        {typ === 'minikoparka' && <rect class="m-korpus" x="16" y="106" width="13" height="21" rx="2" />}
+        {typ === 'minikoparka' && <path class="m-ramie m-cienkie" d="M22 112 L40 108" />}
+        {/* nadwozie i kabina */}
+        <path class="m-korpus" d="M40 104 V82 q0 -8 8 -8 h56 l6 6 v24 z" />
+        <path class="m-korpus" d="M58 76 V34 q0 -5 5 -5 h27 q5 0 7 5 l8 42 z" />
+        <path class="m-okno" d="M65 70 V36 h23 l7 34 z" />
+        <path class="m-tlo" d="M44 88 h12" />
+      </g>
+    )
+  }
+  {
+    typ === 'koparko-ladowarka' && (
+      <g>
+        {/* łyżka ładowarki z przodu (lewa strona) */}
+        <path class="m-ramie" d="M118 68 L62 84 L34 90" />
+        <path class="m-korpus" d="M8 76 h28 v28 q-16 5 -28 -3 z" />
+        {/* podpora i ramię koparki z tyłu */}
+        <path class="m-ramie" d="M186 82 L208 38 L226 84" />
+        <path class="m-korpus" d="M216 82 q16 -2 20 10 q0 12 -12 18 l-6 -6 q6 -6 2 -13 z" />
+        <path class="m-ramie m-cienkie" d="M190 96 L204 124" />
+        <rect class="m-korpus" x="196" y="122" width="18" height="6" rx="2" />
+        {/* podwozie, maska, kabina */}
+        <rect class="m-korpus" x="46" y="80" width="146" height="22" rx="5" />
+        <path class="m-korpus" d="M50 82 V66 q0 -5 5 -5 h45 v21 z" />
+        <path class="m-korpus" d="M100 82 V34 q0 -6 6 -6 h40 q6 0 6 6 V82 z" />
+        <path class="m-okno" d="M107 76 V36 h17 v40 z M129 76 V36 h16 v40 z" />
+        <circle class="m-korpus" cx="164" cy="108" r="23" />
+        <circle class="m-tlo" cx="164" cy="108" r="9" />
+        <circle class="m-korpus" cx="74" cy="112" r="19" />
+        <circle class="m-tlo" cx="74" cy="112" r="7.5" />
+      </g>
+    )
+  }
+  {
+    typ === 'wywrotka' && (
+      <g>
+        <path class="m-korpus" d="M66 92 V36 h156 l-8 56 z" />
+        <path class="m-tlo m-cienkie" d="M98 40 v48 M130 40 v48 M162 40 v48 M194 40 v48" />
+        <rect class="m-korpus" x="14" y="94" width="208" height="13" rx="3" />
+        <path class="m-korpus" d="M14 100 V56 q0 -8 8 -10 l24 -6 h16 v60 z" />
+        <path class="m-okno" d="M24 70 V58 q0 -3 3 -4 l20 -5 h7 v21 z" />
+        <circle class="m-korpus" cx="46" cy="113" r="17" />
+        <circle class="m-tlo" cx="46" cy="113" r="6.5" />
+        <circle class="m-korpus" cx="162" cy="113" r="17" />
+        <circle class="m-tlo" cx="162" cy="113" r="6.5" />
+        <circle class="m-korpus" cx="199" cy="113" r="17" />
+        <circle class="m-tlo" cx="199" cy="113" r="6.5" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .maszyna {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--m-kolor, var(--c-ciemny));
+  }
+  .m-korpus {
+    fill: currentColor;
+  }
+  .m-tlo {
+    fill: var(--m-tlo, var(--c-tlo));
+    stroke: var(--m-tlo, var(--c-tlo));
+    stroke-width: 2;
+  }
+  .m-okno {
+    fill: var(--m-okno, var(--c-piasek));
+  }
+  .m-ramie {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 11;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .m-cienkie {
+    stroke-width: 5;
+  }
+  .m-silownik {
+    fill: none;
+    stroke: var(--m-akcent, var(--c-akcent));
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .m-zab {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  .m-grunt {
+    stroke: var(--m-grunt, var(--c-braz-jasny));
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 2 7;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Nawigacja from '../components/Nawigacja.astro';
+import Hero from '../components/Hero.astro';
+import Uslugi from '../components/Uslugi.astro';
+import Warstwy from '../components/Warstwy.astro';
+import Kroki from '../components/Kroki.astro';
+import Realizacje from '../components/Realizacje.astro';
+import Sprzet from '../components/Sprzet.astro';
+import Obszar from '../components/Obszar.astro';
+import Kontakt from '../components/Kontakt.astro';
+import Stopka from '../components/Stopka.astro';
+import { site } from '../data/site';
+
+const miejsce = site.baza ? ` – ${site.baza} i okolice` : '';
+const tytul = `Usługi koparką i prace ziemne${miejsce} | ${site.nazwa}`;
+const opis = `${site.nazwa}: wykopy pod fundamenty, przyłącza i szamba, niwelacja terenu, korytowanie, drenaże${miejsce}. Zadzwoń albo wyślij SMS ze zdjęciem działki.`;
+---
+
+<Base tytul={tytul} opis={opis}>
+  <Nawigacja />
+  <main id="tresc">
+    <Hero />
+    <Uslugi />
+    <Warstwy nad="var(--c-tlo)" pod="var(--c-ciemny)" />
+    <Kroki />
+    <Realizacje />
+    <Sprzet />
+    <Obszar />
+    <Kontakt />
+  </main>
+  <Stopka />
+</Base>
