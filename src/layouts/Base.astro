@@ -2,7 +2,7 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/public-sans';
 import '../styles/global.css';
-import { site, trybDemo } from '../data/site';
+import { site, trybDemo, numerMiedzynarodowy } from '../data/site';
 import { url } from '../lib/url';
 
 interface Props {
@@ -12,19 +12,18 @@ interface Props {
 const { tytul, opis } = Astro.props;
 const kanoniczny = new URL(Astro.url.pathname, Astro.site).href;
 
-// Dane strukturalne – tylko to, co wiemy na pewno.
+// Dane strukturalne – tylko potwierdzone fakty (bez adresu, którego nie znamy).
 const schema: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'HomeAndConstructionBusiness',
   name: site.nazwa,
   url: kanoniczny,
   description: opis,
-  makesOffer: site.uslugi.map((u) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: u.nazwa } })),
+  areaServed: { '@type': 'City', name: site.miasto },
 };
-if (site.telefon) schema.telephone = site.telefon;
+if (numerMiedzynarodowy) schema.telephone = `+${numerMiedzynarodowy}`;
 if (site.email) schema.email = site.email;
 if (site.baza) schema.address = { '@type': 'PostalAddress', addressLocality: site.baza, addressCountry: 'PL' };
-if (site.miejscowosci.length) schema.areaServed = site.miejscowosci;
 const sameAs = [site.facebook, site.google].filter(Boolean);
 if (sameAs.length) schema.sameAs = sameAs;
 ---
@@ -38,7 +37,7 @@ if (sameAs.length) schema.sameAs = sameAs;
     <meta name="description" content={opis} />
     {site.koncepcja && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={kanoniczny} />
-    <meta name="theme-color" content="#1F2D24" />
+    <meta name="theme-color" content="#1E2226" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pl_PL" />
@@ -105,6 +104,14 @@ if (sameAs.length) schema.sameAs = sameAs;
         elementy.forEach((el) => el.classList.add('widoczne'));
       }
 
+      // SMS na iPhone/iPadzie: starsze iOS czytają treść tylko z separatorem `&body=`
+      const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios) {
+        document.querySelectorAll<HTMLAnchorElement>('a[href^="sms:"]').forEach((a) => {
+          a.href = a.getAttribute('href')!.replace('?body=', '&body=');
+        });
+      }
+
       // Tryb demo: przyciski kontaktu pokazują komunikat zamiast dzwonić
       const okno = document.getElementById('demo-okno') as HTMLDialogElement | null;
       if (okno) {
@@ -159,7 +166,7 @@ if (sameAs.length) schema.sameAs = sameAs;
         color: var(--c-tekst);
       }
       .demo::backdrop {
-        background: rgb(20 28 22 / 0.6);
+        background: rgb(20 23 26 / 0.6);
       }
       .demo__ramka {
         padding: 1.5rem;

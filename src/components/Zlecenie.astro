@@ -168,7 +168,9 @@ const terminy = ['Jak najszybciej', 'W ciągu miesiąca', 'Za 1–3 miesiące', 
         sms.dataset.wiadomosc = t;
         wa.dataset.wiadomosc = t;
       } else {
-        sms.href = `sms:+${numer}?body=${encodeURIComponent(t)}`;
+        // iPhone/iPad (starsze iOS) wymagają `&body=`, Android – `?body=`.
+        const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        sms.href = `sms:+${numer}${ios ? '&' : '?'}body=${encodeURIComponent(t)}`;
         wa.href = `https://wa.me/${numer}?text=${encodeURIComponent(t)}`;
         wa.target = '_blank';
       }
@@ -328,7 +330,7 @@ const terminy = ['Jak najszybciej', 'W ciągu miesiąca', 'Za 1–3 miesiące', 
   }
   .opcja input:checked + span {
     border-color: var(--c-akcent);
-    background: #fff3ea;
+    background: #fff6e3;
   }
   .opcja input:checked + span::before {
     border-color: var(--c-akcent);
@@ -355,7 +357,7 @@ const terminy = ['Jak najszybciej', 'W ciągu miesiąca', 'Za 1–3 miesiące', 
     font-weight: 400;
     color: var(--c-tekst);
     background: var(--c-tlo);
-    border: 2px solid #c8b996;
+    border: 2px solid #b3ab9c;
     border-radius: var(--r);
     padding: 0.75rem 0.9rem;
     min-height: 52px;

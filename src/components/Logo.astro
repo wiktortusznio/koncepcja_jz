@@ -7,7 +7,7 @@ interface Props {
 const { jasne = false } = Astro.props;
 ---
 
-<a href={url('/')} class:list={['logo', { 'logo--jasne': jasne }]} aria-label={`${site.nazwa} – początek strony`}>
+<a href={url('/')} class:list={['logo', { 'logo--jasne': jasne }]}>
   <svg class="logo__znak" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
     <rect width="40" height="40" rx="10" class="logo__tlo" />
     <path class="logo__lyzka" d="M9 11.5h17.5a6 6 0 0 1 6 6v.5c0 6.3-5.1 11.5-11.5 11.5H19l-2.2 0" />
@@ -17,6 +17,7 @@ const { jasne = false } = Astro.props;
   <span class="logo__tekst">
     <span class="logo__nazwa">{site.nazwaKrotka}</span>
     <span class="logo__dopisek">{site.dopisekLogo}</span>
+    <span class="sr-only"> – początek strony</span>
   </span>
 </a>
 

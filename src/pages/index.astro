@@ -12,9 +12,8 @@ import Kontakt from '../components/Kontakt.astro';
 import Stopka from '../components/Stopka.astro';
 import { site } from '../data/site';
 
-const miejsce = site.baza ? ` – ${site.baza} i okolice` : '';
-const tytul = `Usługi koparką i prace ziemne${miejsce} | ${site.nazwa}`;
-const opis = `${site.nazwa}: wykopy pod fundamenty, przyłącza i szamba, niwelacja terenu, korytowanie, drenaże${miejsce}. Zadzwoń albo wyślij SMS ze zdjęciem działki.`;
+const tytul = site.seo.title;
+const opis = site.seo.description;
 ---
 
 <Base tytul={tytul} opis={opis}>
@@ -25,7 +24,7 @@ const opis = `${site.nazwa}: wykopy pod fundamenty, przyłącza i szamba, niwela
     <Warstwy nad="var(--c-tlo)" pod="var(--c-ciemny)" />
     <Kroki />
     <Realizacje />
-    <Sprzet />
+    {site.pokazSprzet && site.sprzet.length > 0 && <Sprzet />}
     <Obszar />
     <Kontakt />
   </main>

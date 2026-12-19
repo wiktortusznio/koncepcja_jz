@@ -1,6 +1,6 @@
 ---
 import Ikona from './Ikona.astro';
-import { linkTel, linkSms } from '../data/site';
+import { site, linkTel, linkSms } from '../data/site';
 
 const kroki = [
   {
@@ -26,11 +26,11 @@ const kroki = [
     <div class="kroki__gora pojaw">
       <div>
         <p class="etykieta">Jak to wygląda</p>
-        <h2 id="kroki-tytul">Trzy kroki do zrobionej roboty</h2>
+        <h2 id="kroki-tytul">Jak zamówić koparkę – trzy proste kroki</h2>
       </div>
       <div class="kroki__akcje">
         <a class="btn" href={linkTel} data-kontakt="tel"><Ikona nazwa="telefon" rozmiar={20} />Zadzwoń</a>
-        <a class="btn btn--obrys" href={linkSms()} data-kontakt="sms"><Ikona nazwa="wiadomosc" rozmiar={20} />Wyślij SMS</a>
+        <a class="btn btn--obrys" href={linkSms(site.smsStart)} data-kontakt="sms" data-wiadomosc={site.smsStart}><Ikona nazwa="wiadomosc" rozmiar={20} />Wyślij SMS</a>
       </div>
     </div>
 
@@ -39,10 +39,7 @@ const kroki = [
         kroki.map((k, i) => (
           <li class="krok">
             <span class="krok__nr" aria-hidden="true">
-              {i + 1}
-            </span>
-            <span class="krok__ikona">
-              <Ikona nazwa={k.ikona} rozmiar={26} />
+              {String(i + 1).padStart(2, '0')}
             </span>
             <h3 class="krok__tytul">
               <span class="sr-only">Krok {i + 1}: </span>
@@ -76,7 +73,7 @@ const kroki = [
   }
   .kroki__gora h2 {
     margin: 0;
-    max-width: 16ch;
+    max-width: 22ch;
   }
   .kroki__akcje {
     display: flex;
@@ -94,43 +91,47 @@ const kroki = [
   .krok {
     position: relative;
     display: grid;
-    grid-template-columns: 56px 1fr;
-    column-gap: 1.1rem;
-    padding-bottom: 2rem;
+    grid-template-columns: 64px 1fr;
+    column-gap: 1.2rem;
+    padding-bottom: 2.25rem;
     align-content: start;
   }
-  /* przerywana linia łącząca kroki – jak wytyczony rów */
+  .krok:last-child {
+    padding-bottom: 0;
+  }
+  /* linia łącząca kroki – kreskowana jak linia wymiarowa na rysunku */
   .krok:not(:last-child)::before {
     content: '';
     position: absolute;
-    left: 27px;
-    top: 60px;
-    bottom: 6px;
-    border-left: 3px dashed rgb(232 116 42 / 0.55);
+    left: 31px;
+    top: 72px;
+    bottom: 8px;
+    width: 2px;
+    background: repeating-linear-gradient(180deg, var(--c-akcent) 0 8px, transparent 8px 14px);
+    opacity: 0.7;
   }
   .krok__nr {
-    grid-row: span 3;
+    grid-row: span 2;
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--c-akcent);
-    color: var(--c-ciemny);
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    background: var(--c-ciemny-2);
+    border: 2px solid var(--c-akcent);
+    color: var(--c-akcent);
     font-family: var(--f-naglowki);
-    font-weight: 900;
-    font-stretch: 115%;
-    font-size: 1.6rem;
-  }
-  .krok__ikona {
-    color: var(--c-piasek);
-    opacity: 0.8;
-    margin-bottom: 0.35rem;
+    font-weight: 850;
+    font-stretch: 118%;
+    font-size: 1.55rem;
+    letter-spacing: 0.02em;
+    position: relative;
+    z-index: 1;
   }
   .krok__tytul {
     font-size: clamp(1.2rem, 2.4vw, 1.4rem);
     font-stretch: 105%;
-    margin-bottom: 0.4rem;
+    margin: 0.2rem 0 0.4rem;
   }
   .krok__opis {
     margin: 0;
@@ -142,21 +143,28 @@ const kroki = [
       grid-template-columns: repeat(3, 1fr);
       gap: 2.5rem;
     }
+    /* jedna ciągła linia od pierwszego do ostatniego numeru */
+    .kroki__lista::before {
+      content: '';
+      position: absolute;
+      top: 31px;
+      left: 32px;
+      width: calc((100% - 5rem) * 2 / 3 + 5rem);
+      height: 2px;
+      background: repeating-linear-gradient(90deg, var(--c-akcent) 0 10px, transparent 10px 16px);
+      opacity: 0.7;
+    }
     .krok {
       grid-template-columns: 1fr;
       padding-bottom: 0;
     }
+    .krok:not(:last-child)::before {
+      display: none;
+    }
     .krok__nr {
       grid-row: auto;
-      margin-bottom: 1.25rem;
-    }
-    .krok:not(:last-child)::before {
-      left: 76px;
-      right: -1.5rem;
-      top: 27px;
-      bottom: auto;
-      border-left: 0;
-      border-top: 3px dashed rgb(232 116 42 / 0.55);
+      margin-bottom: 1.4rem;
+      box-shadow: 0 0 0 10px var(--c-ciemny);
     }
   }
 </style>

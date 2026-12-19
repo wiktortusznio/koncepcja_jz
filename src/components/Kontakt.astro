@@ -1,8 +1,9 @@
 ---
 import Zlecenie from './Zlecenie.astro';
 import Ikona from './Ikona.astro';
-import Brak from './Brak.astro';
-import { site, linkTel, faq } from '../data/site';
+import { site, linkTel, linkSms, linkWhatsApp, faq } from '../data/site';
+
+// Pola e-mail / Facebook / Google / baza renderują się tylko, gdy są uzupełnione w site.ts.
 
 const pytania = faq();
 ---
@@ -11,8 +12,8 @@ const pytania = faq();
   <div class="kontener">
     <header class="kontakt__naglowek pojaw" id="zlecenie">
       <p class="etykieta">Opisz zlecenie</p>
-      <h2 id="kontakt-tytul">Napisz, co trzeba wykopać</h2>
-      <p class="wstep">Trzy krótkie pytania i gotowa wiadomość – bez formularzy i zakładania kont.</p>
+      <h2 id="kontakt-tytul">Opisz zlecenie – wycena po zdjęciu działki</h2>
+      <p class="wstep">Trzy krótkie pytania i gotowa wiadomość SMS – bez formularzy i zakładania kont.</p>
     </header>
 
     <div class="kontakt__siatka">
@@ -22,54 +23,74 @@ const pytania = faq();
 
       <aside class="dane na-ciemnym pojaw" aria-labelledby="dane-tytul">
         <h3 id="dane-tytul">Kontakt bezpośredni</h3>
-        <ul class="dane__lista" role="list">
-          <li>
-            <span class="dane__ikona"><Ikona nazwa="telefon" /></span>
-            <span>
-              <span class="dane__etykieta">Telefon</span>
-              {site.telefon ? <a class="dane__duzy" href={linkTel}>{site.telefon}</a> : <Brak />}
-            </span>
-          </li>
-          <li>
-            <span class="dane__ikona"><Ikona nazwa="mail" /></span>
-            <span>
-              <span class="dane__etykieta">E-mail</span>
-              {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <Brak co="e-mail lub brak" />}
-            </span>
-          </li>
-          <li>
-            <span class="dane__ikona"><Ikona nazwa="profil" /></span>
-            <span>
-              <span class="dane__etykieta">Facebook</span>
-              {site.facebook ? <a href={site.facebook} rel="noopener" target="_blank">Profil na Facebooku</a> : <Brak co="adres profilu" />}
-            </span>
-          </li>
-          <li>
-            <span class="dane__ikona"><Ikona nazwa="opinie" /></span>
-            <span>
-              <span class="dane__etykieta">Wizytówka Google</span>
-              {site.google ? <a href={site.google} rel="noopener" target="_blank">Zobacz opinie w Google</a> : <>Zobacz opinie w Google <Brak co="link" /></>}
-            </span>
-          </li>
-          <li>
-            <span class="dane__ikona"><Ikona nazwa="pinezka" /></span>
-            <span>
-              <span class="dane__etykieta">Baza</span>
-              {site.baza || <Brak co="miejscowość" />}
-            </span>
-          </li>
-        </ul>
-        <a class="btn btn--duzy dane__btn" href={linkTel} data-kontakt="tel">
-          <Ikona nazwa="telefon" />
-          Zadzwoń teraz
+        <a class="dane__numer" href={linkTel} data-kontakt="tel">
+          <span class="dane__etykieta">Telefon</span>
+          {site.telefon}
         </a>
+        <div class="dane__przyciski">
+          <a class="btn btn--duzy" href={linkTel} data-kontakt="tel">
+            <Ikona nazwa="telefon" />
+            Zadzwoń
+          </a>
+          <a class="btn btn--obrys" href={linkSms(site.smsStart)} data-kontakt="sms" data-wiadomosc={site.smsStart}>
+            <Ikona nazwa="wiadomosc" />
+            SMS
+          </a>
+          <a class="btn btn--obrys" href={linkWhatsApp(site.smsStart)} data-kontakt="wa" data-wiadomosc={site.smsStart} rel="noopener" target="_blank">
+            <Ikona nazwa="czat" />
+            WhatsApp
+          </a>
+        </div>
+        {
+          (site.email || site.facebook || site.google || site.baza) && (
+            <ul class="dane__lista" role="list">
+              {site.email && (
+                <li>
+                  <span class="dane__ikona"><Ikona nazwa="mail" /></span>
+                  <span>
+                    <span class="dane__etykieta">E-mail</span>
+                    <a href={`mailto:${site.email}`}>{site.email}</a>
+                  </span>
+                </li>
+              )}
+              {site.facebook && (
+                <li>
+                  <span class="dane__ikona"><Ikona nazwa="profil" /></span>
+                  <span>
+                    <span class="dane__etykieta">Facebook</span>
+                    <a href={site.facebook} rel="noopener" target="_blank">Profil na Facebooku</a>
+                  </span>
+                </li>
+              )}
+              {site.google && (
+                <li>
+                  <span class="dane__ikona"><Ikona nazwa="opinie" /></span>
+                  <span>
+                    <span class="dane__etykieta">Wizytówka Google</span>
+                    <a href={site.google} rel="noopener" target="_blank">Zobacz opinie w Google</a>
+                  </span>
+                </li>
+              )}
+              {site.baza && (
+                <li>
+                  <span class="dane__ikona"><Ikona nazwa="pinezka" /></span>
+                  <span>
+                    <span class="dane__etykieta">Baza</span>
+                    {site.baza}
+                  </span>
+                </li>
+              )}
+            </ul>
+          )
+        }
+        <p class="dane__obszar"><Ikona nazwa="pinezka" rozmiar={18} /> {site.obszar}</p>
       </aside>
     </div>
 
     {
       pytania.length > 0 && (
         <div class="faq pojaw">
-          <h3 class="faq__tytul">Częste pytania</h3>
+          <h3 class="faq__tytul">Częste pytania o usługi koparką</h3>
           <div class="faq__lista">
             {pytania.map((p) => (
               <details class="faq__el">
@@ -96,6 +117,7 @@ const pytania = faq();
   .kontakt__siatka {
     display: grid;
     gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
   .dane {
@@ -139,7 +161,7 @@ const pytania = faq();
     color: var(--c-na-ciemnym-2);
     opacity: 0.85;
   }
-  .dane a:not(.btn) {
+  .dane li a {
     color: var(--c-na-ciemnym);
     font-weight: 600;
   }
@@ -149,8 +171,40 @@ const pytania = faq();
     font-weight: 800;
     text-decoration: none;
   }
-  .dane__btn {
-    width: 100%;
+  .dane__numer {
+    display: block;
+    font-family: var(--f-naglowki);
+    font-size: clamp(1.9rem, 5vw, 2.3rem);
+    font-weight: 850;
+    font-stretch: 112%;
+    color: var(--c-akcent);
+    text-decoration: none;
+    margin-bottom: 1.1rem;
+    line-height: 1.1;
+  }
+  .dane__numer .dane__etykieta {
+    margin-bottom: 0.3rem;
+  }
+  .dane__przyciski {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 1.4rem;
+  }
+  .dane__przyciski .btn--duzy {
+    grid-column: 1 / -1;
+    min-height: 56px;
+  }
+  .dane__obszar {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    font-weight: 600;
+    color: var(--c-na-ciemnym);
+  }
+  .dane__obszar :global(.ikona) {
+    color: var(--c-akcent);
   }
 
   .faq {
@@ -218,7 +272,7 @@ const pytania = faq();
 
   @media (min-width: 1000px) {
     .kontakt__siatka {
-      grid-template-columns: 1.6fr 1fr;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
       gap: 2rem;
     }
     .dane {

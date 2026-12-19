@@ -5,11 +5,10 @@ przygotowana przez [Witrynownię](https://witrynownia.com). To nie jest oficjaln
 (`noindex, nofollow`).
 
 - Astro 5, czysty CSS, lekki własny JS, czcionki Archivo + Public Sans z `@fontsource`.
-- **Wszystkie dane firmy:** `src/data/site.ts` (telefon, baza, miejscowości, sprzęt, rok…).
-  Puste pole = na stronie wyróżnione `[DO UZUPEŁNIENIA]`.
+- **Wszystkie dane firmy:** `src/data/site.ts` (telefon, obszar, flagi sekcji…).
+  Puste pole = element się nie wyświetla. Czego brakuje: `DO-UZUPELNIENIA.md`.
 - Realizacje: `src/data/realizacje.ts`, zdjęcia: `public/zdjecia/` (lista w `ZDJECIA.md`).
-- Pusty `telefon` = przyciski „Zadzwoń / SMS / WhatsApp” w trybie demo (pokazują komunikat
-  i treść wiadomości). Po wpisaniu numeru działają od razu (`tel:`, `sms:`, `wa.me`).
+- Przyciski „Zadzwoń / SMS / WhatsApp” działają z numerem z `site.ts` (`tel:`, `sms:`, `wa.me`).
 
 ## Uruchomienie
 
@@ -22,3 +21,21 @@ npm run dev
 
 `.github/workflows/deploy.yml` buduje stronę po każdym pushu do `main` i publikuje na
 GitHub Pages (Settings → Pages → Source: **GitHub Actions**). Ścieżka bazowa = nazwa repozytorium.
+
+## Jak cofnąć
+
+Punkt powrotu przed poprawkami dla klienta: tag `wersja-1` (commit `49c33e7` na `main`).
+
+```bash
+git checkout main
+```
+
+```bash
+git revert -m 1 <commit scalenia PR „Wersja dla klienta”>
+```
+
+```bash
+git push origin main
+```
+
+Po pushu strona zbuduje się ponownie w poprzedniej wersji.
