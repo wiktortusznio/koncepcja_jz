@@ -1,19 +1,11 @@
 ---
 import Maszyna from './Maszyna.astro';
-import Brak from './Brak.astro';
-import Ikona from './Ikona.astro';
 import { site, type Maszyna as M } from '../data/site';
 import { zdjecie } from '../lib/zdjecia';
 
-const potwierdzony = site.sprzet.length > 0;
-// Bez danych: przykładowe typy maszyn, wyraźnie oznaczone jako do potwierdzenia.
-const lista: M[] = potwierdzony
-  ? site.sprzet
-  : [
-      { typ: 'minikoparka', nazwa: 'Minikoparka', opis: '' },
-      { typ: 'koparko-ladowarka', nazwa: 'Koparko-ładowarka', opis: '' },
-      { typ: 'wywrotka', nazwa: 'Wywrotka', opis: '' },
-    ];
+// Sekcja renderuje się tylko przy site.pokazSprzet = true i uzupełnionej liście site.sprzet.
+const lista: M[] = site.sprzet;
+const potwierdzony = true;
 ---
 
 <section class="sekcja sprzet" id="sprzet" aria-labelledby="sprzet-tytul">
@@ -23,19 +15,6 @@ const lista: M[] = potwierdzony
         <p class="etykieta">Sprzęt</p>
         <h2 id="sprzet-tytul">Czym pracuję</h2>
       </div>
-      {
-        !potwierdzony && (
-          <p class="sprzet__uwaga">
-            <span class="dopisek-przyklad">
-              <Ikona nazwa="info" rozmiar={18} />
-              Przykładowe typy maszyn – do potwierdzenia
-            </span>
-            <span>
-              Lista sprzętu: <Brak />
-            </span>
-          </p>
-        )
-      }
     </header>
 
     <ul class="karty pojaw" role="list">
@@ -53,7 +32,7 @@ const lista: M[] = potwierdzony
               </div>
               <div class="karta__tekst">
                 <h3>{m.nazwa}</h3>
-                <p>{m.opis || <Brak co={potwierdzony ? 'opis maszyny' : 'czy firma ma ten sprzęt'} />}</p>
+                {m.opis && <p>{m.opis}</p>}
               </div>
             </li>
           );
@@ -118,7 +97,7 @@ const lista: M[] = potwierdzony
     object-fit: cover;
   }
   .karta--przyklad .karta__obraz {
-    --m-kolor: #4b5a4f;
+    --m-kolor: #4a5058;
   }
   .karta__tekst {
     padding: 1rem 1.25rem 1.25rem;

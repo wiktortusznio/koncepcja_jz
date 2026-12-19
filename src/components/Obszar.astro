@@ -1,86 +1,88 @@
 ---
-import Brak from './Brak.astro';
 import Ikona from './Ikona.astro';
-import { site, linkTel } from '../data/site';
+import { site, linkTel, linkSms } from '../data/site';
 
 const miejsca = site.miejscowosci;
+// Wyszukiwarka tylko gdy flaga jest włączona i lista miejscowości uzupełniona.
+const pokazSzukaj = site.pokazObszarSprawdzarka && miejsca.length > 0;
 ---
 
 <section class="sekcja obszar" id="obszar" aria-labelledby="obszar-tytul">
   <div class="kontener obszar__siatka">
     <div class="obszar__tekst pojaw">
-      <p class="etykieta">Obszar dojazdu</p>
-      <h2 id="obszar-tytul">Czy dojadę do Ciebie?</h2>
+      <p class="etykieta">Obszar pracy</p>
+      <h2 id="obszar-tytul">Koparka w {site.miastoMiejscownik} i okolicach</h2>
       <p class="wstep">
-        Baza: {site.baza || <Brak co="miejscowość bazy" />}.
+        Pracuję na terenie: {site.obszar}{site.baza ? ` (baza: ${site.baza})` : ''}.
         {site.promienKm ? ` Dojeżdżam w promieniu ok. ${site.promienKm} km.` : ''}
+        Nie wiesz, czy dojadę na Twoją działkę? Zadzwoń albo napisz – odpowiem od razu przy ustalaniu zlecenia.
       </p>
 
-      <form class="szukaj" data-szukaj data-miejsca={JSON.stringify(miejsca)} role="search">
-        <label for="szukaj-miejscowosc" class="szukaj__etykieta">Wpisz swoją miejscowość</label>
-        <div class="szukaj__wiersz">
-          <input
-            id="szukaj-miejscowosc"
-            name="miejscowosc"
-            type="text"
-            autocomplete="address-level2"
-            placeholder="np. nazwa wsi lub miasta"
-            required
-          />
-          <button class="btn btn--ciemny" type="submit">
-            <Ikona nazwa="szukaj" rozmiar={20} />
-            Sprawdź
-          </button>
-        </div>
-        <div class="szukaj__wynik" aria-live="polite" data-wynik hidden>
-          <p data-wynik-tekst></p>
-          <a class="btn" href={linkTel} data-kontakt="tel" data-wynik-tel hidden>
-            <Ikona nazwa="telefon" rozmiar={20} />
-            Zadzwoń, zapytaj
-          </a>
-        </div>
-      </form>
-
-      <h3 class="obszar__lista-tytul">Miejscowości, do których dojeżdżam</h3>
       {
-        miejsca.length ? (
-          <ul class="tagi" role="list">
-            {miejsca.map((m) => (
-              <li class="tag">{m}</li>
-            ))}
-          </ul>
-        ) : (
-          <p>
-            <Brak co="lista miejscowości / promień km" />
-          </p>
+        pokazSzukaj && (
+          <form class="szukaj" data-szukaj data-miejsca={JSON.stringify(miejsca)} role="search">
+            <label for="szukaj-miejscowosc" class="szukaj__etykieta">
+              Wpisz swoją miejscowość
+            </label>
+            <div class="szukaj__wiersz">
+              <input id="szukaj-miejscowosc" name="szukana" type="text" autocomplete="address-level2" placeholder="np. nazwa wsi lub miasta" required />
+              <button class="btn btn--ciemny" type="submit">
+                <Ikona nazwa="szukaj" rozmiar={20} />
+                Sprawdź
+              </button>
+            </div>
+            <div class="szukaj__wynik" aria-live="polite" data-wynik hidden>
+              <p data-wynik-tekst />
+              <a class="btn" href={linkTel} data-kontakt="tel" data-wynik-tel hidden>
+                <Ikona nazwa="telefon" rozmiar={20} />
+                Zadzwoń, zapytaj
+              </a>
+            </div>
+          </form>
         )
       }
+
+      {
+        miejsca.length > 0 && (
+          <>
+            <h3 class="obszar__lista-tytul">Miejscowości, do których dojeżdżam</h3>
+            <ul class="tagi" role="list">
+              {miejsca.map((m) => (
+                <li class="tag">{m}</li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+
+      <div class="obszar__akcje">
+        <a class="btn" href={linkTel} data-kontakt="tel"><Ikona nazwa="telefon" rozmiar={20} />Zadzwoń: {site.telefon}</a>
+        <a class="btn btn--obrys" href={linkSms(site.smsStart)} data-kontakt="sms" data-wiadomosc={site.smsStart}><Ikona nazwa="wiadomosc" rozmiar={20} />SMS</a>
+      </div>
     </div>
 
     <div class="obszar__grafika pojaw" aria-hidden="true">
       <svg viewBox="0 0 400 400" focusable="false">
         <defs>
           <pattern id="kropki" width="16" height="16" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.4" fill="#C9B48E"></circle>
+            <circle cx="2" cy="2" r="1.4" fill="#CFC8BA"></circle>
           </pattern>
         </defs>
-        <rect width="400" height="400" rx="16" fill="#F4ECDD"></rect>
+        <rect width="400" height="400" rx="16" fill="#F3F1EC"></rect>
         <rect width="400" height="400" rx="16" fill="url(#kropki)"></rect>
-        <path d="M-10 300 C 80 270, 150 330, 230 300 S 360 250, 410 280" stroke="#D4BC92" stroke-width="10" fill="none" stroke-linecap="round"></path>
-        <path d="M120 -10 C 140 90, 90 160, 150 230 S 170 340, 140 410" stroke="#E2D2B3" stroke-width="6" fill="none"></path>
-        <circle cx="200" cy="200" r="168" fill="rgb(232 116 42 / 0.07)" stroke="#E8742A" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round" class="zasieg zasieg--3"></circle>
-        <circle cx="200" cy="200" r="112" fill="rgb(232 116 42 / 0.08)" stroke="#E8742A" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" class="zasieg zasieg--2"></circle>
-        <circle cx="200" cy="200" r="56" fill="rgb(232 116 42 / 0.12)" stroke="#E8742A" stroke-width="2" class="zasieg zasieg--1"></circle>
-        <circle cx="200" cy="200" r="22" fill="#1F2D24"></circle>
-        <path d="M190 194 h14 a5 5 0 0 1 5 5 v0 a9 9 0 0 1 -9 9 h-3" fill="none" stroke="#E8742A" stroke-width="3" stroke-linecap="round"></path>
+        <!-- schematyczna rzeka (nie mapa) -->
+        <path d="M-10 250 C 70 220, 140 290, 220 258 S 350 210, 410 236" stroke="#DCD5C7" stroke-width="12" fill="none" stroke-linecap="round"></path>
+        <circle cx="200" cy="200" r="168" fill="rgb(242 162 12 / 0.06)" stroke="#C98500" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round" class="zasieg zasieg--3"></circle>
+        <circle cx="200" cy="200" r="112" fill="rgb(242 162 12 / 0.08)" stroke="#C98500" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" class="zasieg zasieg--2"></circle>
+        <circle cx="200" cy="200" r="56" fill="rgb(242 162 12 / 0.14)" stroke="#C98500" stroke-width="2" class="zasieg zasieg--1"></circle>
+        <circle cx="200" cy="200" r="22" fill="#1E2226"></circle>
+        <path d="M190 194 h14 a5 5 0 0 1 5 5 v0 a9 9 0 0 1 -9 9 h-3" fill="none" stroke="#F2A20C" stroke-width="3" stroke-linecap="round"></path>
       </svg>
       <p class="obszar__baza">
-        <span>Baza</span>
-        <strong>{site.baza || <Brak />}</strong>
+        <span>Obszar</span>
+        <strong>{site.obszar}</strong>
       </p>
-      <p class="obszar__promien">
-        {site.promienKm ? `ok. ${site.promienKm} km` : <>promień: <Brak /></>}
-      </p>
+      {site.promienKm > 0 && <p class="obszar__promien">ok. {site.promienKm} km</p>}
     </div>
   </div>
 </section>
@@ -157,7 +159,7 @@ const miejsca = site.miejscowosci;
     font: inherit;
     color: var(--c-tekst);
     background: var(--c-tlo);
-    border: 2px solid #c8b996;
+    border: 2px solid #b3ab9c;
     border-radius: var(--r);
   }
   .szukaj input:focus-visible {
@@ -186,6 +188,12 @@ const miejsca = site.miejscowosci;
   }
   .szukaj__wynik .btn {
     margin-top: 0.8rem;
+  }
+  .obszar__akcje {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
   }
   .obszar__lista-tytul {
     font-size: 1.05rem;

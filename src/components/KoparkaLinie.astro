@@ -1,0 +1,114 @@
+---
+// Ilustracja koparki z prostych linii – własny, geometryczny rysunek w stylu
+// rysunku technicznego (element identyfikacji). Bez zdjęć, stocków i znaków producentów.
+interface Props {
+  klasa?: string;
+}
+const { klasa = '' } = Astro.props;
+const kreskowanie = Array.from({ length: 12 }, (_, i) => 34 + i * 24);
+---
+
+<svg class={`koparka ${klasa}`} viewBox="0 0 560 390" aria-hidden="true" focusable="false">
+  <!-- przekrój gruntu z wykopem -->
+  <g class="k-grunt">
+    <path d="M14 300 H318 L340 354 H468 L490 300 H546" />
+    {kreskowanie.map((x) => <path class="k-kresk" d={`M${x} 312 l-14 16`} />)}
+    <path class="k-kresk" d="M512 312 l-14 16 M536 312 l-14 16 M366 366 l-14 16 M392 366 l-14 16 M418 366 l-14 16 M444 366 l-14 16" />
+  </g>
+  <!-- wymiar wykopu (bez liczb) -->
+  <g class="k-wymiar">
+    <path d="M340 374 H468 M340 368 v12 M468 368 v12" />
+    <path d="M500 300 V354 M494 300 h12 M494 354 h12" />
+  </g>
+
+  <!-- podwozie gąsienicowe -->
+  <rect class="k-linia" x="50" y="250" width="232" height="48" rx="24" />
+  <circle class="k-linia" cx="74" cy="274" r="13" />
+  <circle class="k-linia" cx="258" cy="274" r="13" />
+  <g class="k-cienka">
+    {[116, 150, 184, 218].map((x) => <circle cx={x} cy="282" r="5" />)}
+    <path d="M96 258 H236" />
+  </g>
+  <path class="k-linia" d="M132 250 V238 H204 V250" />
+
+  <!-- nadwozie i kabina -->
+  <path class="k-linia" d="M56 238 V196 Q56 186 66 186 H246 L264 204 V238 Z" />
+  <path class="k-cienka" d="M102 186 V238 M70 202 h20 M70 213 h20 M70 224 h20" />
+  <path class="k-linia" d="M136 186 V98 Q136 90 144 90 H204 Q211 90 213 97 L238 186" />
+  <path class="k-cienka" d="M150 174 V104 H198 L218 174 Z M184 104 V174" />
+
+  <!-- wysięgnik, ramię, łyżka -->
+  <path class="k-linia" d="M240 214 L316 86 Q324 72 340 74 L366 86 Q376 92 368 102 L262 226" />
+  <path class="k-linia" d="M352 100 L372 84 L464 222 L442 236 Z" />
+  <path class="k-linia" d="M438 236 Q488 220 498 262 L484 302 Q448 294 430 264 Z" />
+
+  <!-- siłowniki hydrauliczne (akcent) -->
+  <g class="k-akcent">
+    <path d="M214 232 L292 132" />
+    <path d="M308 98 L372 70" />
+    <path d="M388 120 L438 210" />
+    <path class="k-zeby" d="M484 302 l7 12 M472 299 l4 13 M460 295 l2 13" />
+  </g>
+
+  <!-- sworznie -->
+  <g class="k-sworzen">
+    <circle cx="252" cy="220" r="6" />
+    <circle cx="362" cy="92" r="6" />
+    <circle cx="452" cy="230" r="6" />
+    <circle cx="214" cy="232" r="4.5" />
+    <circle cx="292" cy="132" r="4.5" />
+  </g>
+</svg>
+
+<style>
+  .koparka {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .k-linia,
+  .k-cienka,
+  .k-grunt,
+  .k-wymiar,
+  .k-akcent {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .k-linia {
+    stroke: var(--k-linia, var(--c-na-ciemnym));
+    stroke-width: 4.5;
+  }
+  .k-cienka {
+    stroke: var(--k-linia, var(--c-na-ciemnym));
+    stroke-width: 2.2;
+    opacity: 0.85;
+  }
+  .k-grunt {
+    stroke: var(--k-grunt, #8f8a80);
+    stroke-width: 3;
+  }
+  .k-kresk {
+    stroke-width: 1.6;
+    opacity: 0.6;
+  }
+  .k-wymiar {
+    stroke: var(--c-akcent);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 5;
+    opacity: 0.7;
+  }
+  .k-akcent {
+    stroke: var(--c-akcent);
+    stroke-width: 6;
+  }
+  .k-akcent .k-zeby {
+    stroke-width: 4;
+  }
+  .k-sworzen circle {
+    fill: var(--k-tlo, var(--c-ciemny));
+    stroke: var(--c-akcent);
+    stroke-width: 3;
+  }
+</style>

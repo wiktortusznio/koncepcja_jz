@@ -2,30 +2,31 @@
    System: kolory, odstępy, promienie, typografia
    ========================================================= */
 :root {
-  --c-ciemny: #1f2d24;
-  --c-ciemny-2: #2a3b30;
-  --c-ciemny-3: #3a4d40;
-  --c-akcent: #e8742a;
-  --c-akcent-hover: #f08540;
-  --c-akcent-ciemny: #a94c14; /* tekst/ikony w kolorze akcentu na jasnym tle (AA) */
-  --c-piasek: #e9dcc4;
-  --c-piasek-jasny: #f4ecdd;
-  --c-braz: #6e5434;
-  --c-braz-jasny: #a8824f;
-  --c-tlo: #fbf8f2;
-  --c-tekst: #2b2e2c;
-  --c-tekst-2: #575c57;
-  --c-na-ciemnym: #f2eee6;
-  --c-na-ciemnym-2: #c9cfc6;
-  --c-linia: #e2d8c6;
+  /* Grafit + bursztyn maszynowy (akcent oszczędnie), jasne sekcje treści */
+  --c-ciemny: #1e2226;
+  --c-ciemny-2: #2a2f35;
+  --c-ciemny-3: #3b424a;
+  --c-akcent: #f2a20c;
+  --c-akcent-hover: #f7b53a;
+  --c-akcent-ciemny: #8a5200; /* tekst/ikony w kolorze akcentu na jasnym tle (AA) */
+  --c-piasek: #e8e4dc;
+  --c-piasek-jasny: #f3f1ec;
+  --c-braz: #6e5a3c;
+  --c-braz-jasny: #a3967f;
+  --c-tlo: #faf9f6;
+  --c-tekst: #24272a;
+  --c-tekst-2: #555a60;
+  --c-na-ciemnym: #f1efea;
+  --c-na-ciemnym-2: #c4c8cc;
+  --c-linia: #e2ded5;
 
   --f-naglowki: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
   --f-tekst: 'Public Sans Variable', 'Public Sans', system-ui, sans-serif;
 
   --r: 10px;
   --r-duzy: 16px;
-  --cien: 0 1px 2px rgb(31 45 36 / 0.06), 0 6px 18px -8px rgb(31 45 36 / 0.18);
-  --cien-wysoki: 0 2px 4px rgb(31 45 36 / 0.06), 0 18px 36px -14px rgb(31 45 36 / 0.32);
+  --cien: 0 1px 2px rgb(30 34 38 / 0.06), 0 6px 18px -8px rgb(30 34 38 / 0.18);
+  --cien-wysoki: 0 2px 4px rgb(30 34 38 / 0.06), 0 18px 36px -14px rgb(30 34 38 / 0.32);
 
   --kontener: 1180px;
   --margines: clamp(1rem, 4vw, 2rem);
@@ -198,7 +199,7 @@ a {
 .btn:hover {
   background: var(--c-akcent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px -10px rgb(168 76 20 / 0.7);
+  box-shadow: 0 8px 18px -10px rgb(138 82 0 / 0.45);
 }
 .btn:active {
   transform: translateY(0);
@@ -231,44 +232,6 @@ a {
 }
 .btn .ikona {
   flex: none;
-}
-
-/* --- Brakujące dane --- */
-.brak {
-  background: repeating-linear-gradient(-45deg, #ffe7cf 0 6px, #ffdcbc 6px 12px);
-  color: #7a3608;
-  border: 1.5px dashed #d76d26;
-  border-radius: 6px;
-  padding: 0.02em 0.35em;
-  font-weight: 700;
-  font-family: var(--f-tekst);
-  font-stretch: 100%;
-  letter-spacing: 0;
-  font-size: 0.82em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  white-space: normal;
-}
-h1 .brak {
-  font-size: 0.62em;
-  vertical-align: 0.12em;
-  font-family: var(--f-naglowki);
-  font-stretch: 105%;
-  border-width: 2px;
-  padding: 0 0.3em;
-}
-
-.dopisek-przyklad {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #7a3608;
-  background: #ffeedd;
-  border: 1.5px dashed #d76d26;
-  border-radius: 999px;
-  padding: 0.3rem 0.8rem;
 }
 
 /* --- Pojawianie się sekcji (tylko z JS i bez ograniczenia ruchu) --- */

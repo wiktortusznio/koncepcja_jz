@@ -1,7 +1,7 @@
 // =====================================================================
 //  WSZYSTKIE DANE FIRMY – tylko tutaj. Komponenty niczego nie wpisują na sztywno.
-//  Puste pole ('' albo []) = na stronie pojawia się wyróżnione [DO UZUPEŁNIENIA]
-//  albo element znika (np. pytanie w FAQ, które nie ma oparcia w danych).
+//  Puste pole ('' albo [] albo 0) = element NIE renderuje się na stronie.
+//  Lista brakujących informacji i pytań do klienta: DO-UZUPELNIENIA.md
 // =====================================================================
 
 export type TypMaszyny = 'minikoparka' | 'koparka' | 'koparko-ladowarka' | 'wywrotka';
@@ -25,35 +25,51 @@ export const site = {
   koncepcja: true,
   witrynownia: 'https://witrynownia.com',
 
-  // --- Firma -----------------------------------------------------------
+  // --- Firma (fakty potwierdzone) ------------------------------------
   nazwa: 'Usługi Koparką Robert Jaglarz',
   nazwaKrotka: 'Robert Jaglarz',
   dopisekLogo: 'Usługi Koparką',
+  telefon: '737 166 677',
+  /** Obszar pracy – podany przez klienta. */
+  obszar: 'Kraków i okolice',
+  /** Miasto do danych strukturalnych (areaServed) i fraz SEO. */
+  miasto: 'Kraków',
+  miastoMiejscownik: 'Krakowie',
 
-  /** Miejscowość bazy, np. 'Nowy Targ'. */
+  // --- DO UZUPEŁNIENIA (puste = niewidoczne; patrz DO-UZUPELNIENIA.md) ---
+  /** DO UZUPEŁNIENIA: miejscowość bazy (np. dzielnica / wieś pod Krakowem). */
   baza: '',
-  /** Miejscowość w odmianie do nagłówka „… i okolice” (zwykle taka sama jak baza). */
-  bazaNaglowek: '',
-  /** Promień dojazdu w km, np. 30. 0 = nieznany. */
+  /** DO UZUPEŁNIENIA: promień dojazdu w km. */
   promienKm: 0,
-  /** Miejscowości, do których firma dojeżdża (lista do wyszukiwarki i tagów). */
+  /** DO UZUPEŁNIENIA: miejscowości, do których firma dojeżdża (tagi + wyszukiwarka). */
   miejscowosci: [] as string[],
-
-  /** Telefon w formacie do wyświetlenia, np. '600 123 456'. Pusty = przyciski w trybie demo. */
-  telefon: '',
+  /** DO UZUPEŁNIENIA: e-mail (albo zostaw pusty, jeśli firma go nie używa). */
   email: '',
-  facebook: '', // pełny adres profilu
-  google: '', // link do wizytówki Google (opinie)
-  /** Rok rozpoczęcia działalności, np. 2008. 0 = nieznany. */
+  /** DO UZUPEŁNIENIA: pełny adres profilu na Facebooku. */
+  facebook: '',
+  /** DO UZUPEŁNIENIA: link do wizytówki Google (opinie). */
+  google: '',
+  /** DO UZUPEŁNIENIA: rok rozpoczęcia działalności. */
   odRoku: 0,
-  /** Potwierdzony sprzęt. Pusta lista = pokazujemy przykładowe typy z dopiskiem „do potwierdzenia”. */
+  /** DO UZUPEŁNIENIA: sprzęt (typ, nazwa, opis). */
   sprzet: [] as Maszyna[],
-  /** Dla kogo pracuje firma, np. ['osoby prywatne', 'firmy budowlane']. */
+  /** DO UZUPEŁNIENIA: dla kogo pracuje firma. */
   klienci: [] as string[],
-  /** true, gdy lista usług poniżej jest potwierdzona przez firmę. */
-  uslugiPotwierdzone: false,
 
-  // --- Usługi (przykładowy zakres z briefu – do potwierdzenia) ---------
+  // --- Flagi sekcji (włącz, gdy będą prawdziwe dane) ------------------
+  /** Suwak przed/po – wymaga zdjęć przed.jpg i po.jpg (ZDJECIA.md). */
+  pokazPrzedPo: false,
+  /** Galeria realizacji – wymaga zdjęć praca-1…6.jpg. */
+  pokazGalerie: false,
+  /** Karty sprzętu – wymaga uzupełnionej listy `sprzet`. */
+  pokazSprzet: false,
+  /** Wyszukiwarka „Czy dojadę do Ciebie?” – wymaga listy `miejscowosci`. */
+  pokazObszarSprawdzarka: false,
+
+  // --- Usługi ------------------------------------------------------------
+  // DO UZUPEŁNIENIA: zakres usług nie jest jeszcze potwierdzony przez klienta
+  // (typowy zakres prac koparką). Na stronie bez dopisku – zdanie nad listą mówi,
+  // że zakres ustalamy przez telefon. Przed publikacją: potwierdzić z klientem.
   uslugi: [
     { id: 'fundamenty', nazwa: 'Wykopy pod fundamenty i piwnice', opis: 'Pod dom, garaż albo budynek gospodarczy – według projektu i wytyczenia.', ikona: 'fundament', wSms: 'wykop pod fundamenty' },
     { id: 'przylacza', nazwa: 'Wykopy pod przyłącza', opis: 'Woda, kanalizacja, gaz i prąd – rowy pod rury i kable do budynku.', ikona: 'przylacze', wSms: 'wykop pod przyłącza' },
@@ -68,8 +84,19 @@ export const site = {
 
   // --- Hero ------------------------------------------------------------
   hero: {
-    naglowekLinia1: 'Wykopy i prace ziemne',
-    zdanie: 'Zadzwoń albo wyślij SMS ze zdjęciem działki – ustalimy, co trzeba zrobić i kiedy.',
+    h1: 'Usługi koparką – Kraków i okolice',
+    zdanie: 'Wykopy, szamba, przyłącza, niwelacja terenu. Zadzwoń albo wyślij SMS ze zdjęciem działki.',
+    atuty: ['Jeden telefon – bez pośredników', 'Kraków i okolice', 'Wycena po zdjęciu działki'],
+  },
+
+  /** Gotowy początek SMS-a z przycisku „Wyślij SMS ze zdjęciem”. */
+  smsStart: 'Dzień dobry, przesyłam zdjęcie działki. Potrzebuję: ',
+
+  // --- SEO ---------------------------------------------------------------
+  seo: {
+    title: 'Usługi koparką Kraków i okolice – wykopy, szamba, przyłącza | Robert Jaglarz',
+    description:
+      'Usługi koparką Kraków i okolice: wykopy pod fundamenty, szamba, przyłącza, niwelacja terenu. Zadzwoń 737 166 677 lub wyślij SMS ze zdjęciem działki.',
   },
 
   // --- Formularz (koncepcja: kontakt przez telefon / SMS / WhatsApp) ---
@@ -80,7 +107,7 @@ export const site = {
 //  Pochodne – liczone z danych powyżej, nie edytuj.
 // ---------------------------------------------------------------------
 
-/** Numer w formacie międzynarodowym bez plusa, np. 48600123456. Pusty = tryb demo. */
+/** Numer w formacie międzynarodowym bez plusa, np. 48737166677. Pusty = tryb demo. */
 export const numerMiedzynarodowy = (() => {
   const cyfry = site.telefon.replace(/\D/g, '');
   if (!cyfry) return '';
@@ -90,29 +117,37 @@ export const numerMiedzynarodowy = (() => {
 export const trybDemo = numerMiedzynarodowy === '';
 
 export const linkTel = trybDemo ? '#kontakt' : `tel:+${numerMiedzynarodowy}`;
+/**
+ * Link SMS. Android czyta `?body=`, starsze iPhone'y `&body=` – na stronie skrypt
+ * (Base.astro) podmienia separator na iPhone/iPadzie. Domyślnie `?body=`.
+ */
 export const linkSms = (tekst = '') =>
   trybDemo ? '#zlecenie' : `sms:+${numerMiedzynarodowy}${tekst ? `?body=${encodeURIComponent(tekst)}` : ''}`;
 export const linkWhatsApp = (tekst = '') =>
   trybDemo ? '#zlecenie' : `https://wa.me/${numerMiedzynarodowy}${tekst ? `?text=${encodeURIComponent(tekst)}` : ''}`;
 
-/** FAQ – pokazujemy tylko pytania, na które odpowiedź wynika z danych powyżej. */
+/** FAQ – tylko pytania, na które odpowiedź nie wymaga nieznanych danych. Bez cen i terminów. */
 export function faq(): { pytanie: string; odpowiedz: string }[] {
   const lista: { pytanie: string; odpowiedz: string }[] = [
     {
       pytanie: 'Jak zamówić usługę koparką?',
-      odpowiedz:
-        'Zadzwoń albo wyślij SMS / wiadomość na WhatsApp z opisem prac i miejscowością. Ustalimy zakres i termin, a potem przyjadę z koparką.',
+      odpowiedz: `Zadzwoń pod numer ${site.telefon} albo wyślij SMS z opisem prac i miejscowością. Ustalimy zakres i termin, a potem przyjadę z koparką.`,
     },
     {
       pytanie: 'Czy mogę wysłać zdjęcie działki?',
       odpowiedz:
         'Tak – najprościej SMS-em albo na WhatsApp. Zdjęcie miejsca pracy pomaga od razu ocenić zakres i dojazd. Gotowy tekst wiadomości przygotujesz w sekcji „Opisz zlecenie”.',
     },
+    {
+      pytanie: 'Od czego zależy cena?',
+      odpowiedz: 'Od rodzaju prac, gruntu i dojazdu. Wycenę podam po rozmowie – najlepiej po zobaczeniu zdjęcia działki.',
+    },
   ];
+  // Pytania poniżej pojawią się same po uzupełnieniu danych w `site`.
   if (site.miejscowosci.length || site.promienKm) {
-    const promien = site.promienKm ? ` w promieniu ok. ${site.promienKm} km od miejscowości ${site.baza}` : '';
+    const promien = site.promienKm ? ` w promieniu ok. ${site.promienKm} km od miejscowości ${site.baza}` : ' lokalnie';
     const lista_ = site.miejscowosci.length ? ` Dojeżdżam m.in. do: ${site.miejscowosci.join(', ')}.` : '';
-    lista.push({ pytanie: 'Gdzie dojeżdżasz?', odpowiedz: `Pracuję${promien}.${lista_} Jeśli Twojej miejscowości nie ma na liście – zadzwoń i zapytaj.`.replace('Pracuję.', 'Pracuję lokalnie.') });
+    lista.push({ pytanie: 'Gdzie dojeżdżasz?', odpowiedz: `Pracuję${promien}.${lista_} Jeśli Twojej miejscowości nie ma na liście – zadzwoń i zapytaj.` });
   }
   if (site.sprzet.length) {
     lista.push({ pytanie: 'Jakim sprzętem pracujesz?', odpowiedz: `${site.sprzet.map((m) => m.nazwa).join(', ')}.` });

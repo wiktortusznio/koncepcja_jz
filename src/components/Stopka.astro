@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Warstwy from './Warstwy.astro';
-import { site } from '../data/site';
+import { site, linkTel } from '../data/site';
 
 const rok = new Date().getFullYear();
 ---
@@ -11,15 +11,16 @@ const rok = new Date().getFullYear();
   <div class="kontener stopka__siatka">
     <div>
       <Logo jasne />
-      <p class="stopka__opis">Usługi koparką i prace ziemne{site.baza ? ` – ${site.baza} i okolice` : ''}.</p>
+      <p class="stopka__opis">Usługi koparką i prace ziemne – {site.obszar}.</p>
+      <a class="stopka__tel" href={linkTel}>{site.telefon}</a>
     </div>
     <nav aria-label="Stopka">
       <ul class="stopka__linki" role="list">
         <li><a href="#uslugi">Usługi</a></li>
         <li><a href="#jak">Jak to wygląda</a></li>
         <li><a href="#realizacje">Realizacje</a></li>
-        <li><a href="#sprzet">Sprzęt</a></li>
-        <li><a href="#obszar">Obszar dojazdu</a></li>
+        {site.pokazSprzet && site.sprzet.length > 0 && <li><a href="#sprzet">Sprzęt</a></li>}
+        <li><a href="#obszar">Obszar pracy</a></li>
         <li><a href="#kontakt">Kontakt</a></li>
       </ul>
     </nav>
@@ -47,11 +48,21 @@ const rok = new Date().getFullYear();
     display: grid;
     gap: 1.5rem;
     padding-bottom: 1.75rem;
-    border-bottom: 1px solid rgb(242 238 230 / 0.14);
+    background: linear-gradient(rgb(241 239 234 / 0.14), rgb(241 239 234 / 0.14)) center bottom / calc(100% - 2 * var(--margines)) 1px no-repeat;
   }
   .stopka__opis {
     margin-top: 0.8rem;
     max-width: 26rem;
+  }
+  .stopka__tel {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-family: var(--f-naglowki);
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--c-akcent);
+    text-decoration: none;
   }
   .stopka__linki {
     list-style: none;
@@ -90,7 +101,17 @@ const rok = new Date().getFullYear();
       grid-template-columns: 1fr auto;
       align-items: start;
     }
-    .stopka__linki {
+    .stopka__tel {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-family: var(--f-naglowki);
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--c-akcent);
+    text-decoration: none;
+  }
+  .stopka__linki {
       grid-template-columns: repeat(3, max-content);
     }
     .stopka__dol {
